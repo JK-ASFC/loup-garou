@@ -881,7 +881,10 @@
     const wolves = alive.filter((id) => isWolf(g.roles[id]));
     if (!wolves.length) return "village";
     if (alive.length === 1 && g.roles[alive[0]] === "lonewolf") return "lonewolf";
-    if (wolves.length === alive.length && !wolves.some((id) => g.roles[id] === "lonewolf")) return "wolves";
+    // les loups gagnent dès qu'ils sont au moins aussi nombreux que les autres (ex. 2 loups contre 1 villageois) :
+    // le village ne peut plus les éliminer au vote. Le loup solitaire, lui, doit rester le seul survivant.
+    const lone = wolves.some((id) => g.roles[id] === "lonewolf");
+    if (!lone && wolves.length >= alive.length - wolves.length) return "wolves";
     return null;
   };
 

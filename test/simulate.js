@@ -47,7 +47,8 @@ for (let game = 0; game < N; game++) {
   const g = S.g, alive = g.seat.filter((id) => g.alive[id]);
   const wolves = alive.filter((id) => LG.isWolf(g.roles[id]));
   if (g.winner === "village" && wolves.length) throw new Error("village gagne avec loups vivants");
-  if (g.winner === "wolves" && wolves.length !== alive.length) throw new Error("loups gagnent à tort");
+  // les loups gagnent quand ils sont au moins aussi nombreux que les autres (ex. 2 loups contre 1 villageois)
+  if (g.winner === "wolves" && wolves.length < alive.length - wolves.length) throw new Error("loups gagnent à tort");
   wins[g.winner] = (wins[g.winner] || 0) + 1;
   maxDays = Math.max(maxDays, g.day);
   E.handle("p0", { t: "restart" });

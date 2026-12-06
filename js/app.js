@@ -470,7 +470,8 @@
     else if (p.phase === "night") main = stageNight();
     else main = stageDay();
     const dead = inGame() && !alive(me.id) && p.phase !== "end";
-    return `<section class="game" data-k="game">
+    const bar = inGame() && p.phase !== "end" && st.t !== "deal";
+    return `<section class="game${bar ? " has-bar" : ""}${isHost() && !isNarr() && p.phase !== "end" ? " has-hostbar" : ""}" data-k="game">
       ${hud()}
       ${dead ? `<div class="dead-ribbon">💀 ${esc(t("game.youDead"))}</div>` : ""}
       ${ui.subtitle && p.phase !== "end" ? `<div class="subtitle" data-k="sub-${ui.lastCue}"><span>📜</span> ${esc(ui.subtitle)}</div>` : ""}
