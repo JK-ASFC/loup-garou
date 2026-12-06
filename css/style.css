@@ -584,3 +584,7 @@ body[data-phase="day"] .stage, body[data-phase="dawn"] .stage, body[data-phase="
 }
 body[data-phase="day"] .subtitle, body[data-phase="dawn"] .subtitle { background: rgba(14, 10, 24, .7); }
 .stage { min-height: 40vh; }
+
+/* La barre du bas (« Mon rôle », « Joueurs ») et le menu de l'hôte ne cachent plus les boutons du jeu */
+.game.has-bar { padding-bottom: calc(110px + var(--safe-b)); }
+.game.has-bar.has-hostbar { padding-bottom: calc(150px + var(--safe-b)); }
