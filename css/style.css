@@ -347,7 +347,7 @@ select { font-size: 15px; padding: 8px 10px; width: auto; max-width: 60%; }
 /* =============================================================
    PARTIE
    ============================================================= */
-.game { animation: rise .5s ease both; }
+.game { animation: rise .5s ease backwards; /* « backwards » : une animation de transform qui reste appliquée fait de .game le repère des éléments position:fixed (la barre du bas se collait au bloc au lieu de l'écran) */ }
 .hud { display: flex; align-items: center; gap: 10px; padding: 8px 12px; margin-top: 4px; border-radius: 999px; background: rgba(10, 8, 20, .65); border: 1px solid var(--line); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 .hud-phase { font-family: var(--title); font-weight: 700; font-size: 16px; }
 .hud-alive { font-size: 13px; color: var(--muted); }
