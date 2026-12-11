@@ -561,6 +561,9 @@ body.is-dead .stage { filter: saturate(.5); }
 .toast { position: fixed; left: 50%; bottom: calc(90px + var(--safe-b)); z-index: 70; transform: translate(-50%, 30px); opacity: 0; pointer-events: none; max-width: 90vw; padding: 12px 18px; border-radius: 14px; background: rgba(30, 24, 40, .96); border: 1px solid var(--gold); box-shadow: 0 10px 30px rgba(0, 0, 0, .5); transition: all .3s; text-align: center; }
 .toast.on { opacity: 1; transform: translate(-50%, 0); }
 
+.status-dot { position: fixed; right: 16px; bottom: calc(90px + var(--safe-b)); width: 10px; height: 10px; border-radius: 50%; background: #57cc99; z-index: 70; transition: background .3s; }
+.status-dot.slow { background: #ffaa00; }
+
 @keyframes rise { from { opacity: 0; transform: translateY(20px); } }
 
 /* Écran de nuit pour les vivants : sobre et sombre */
