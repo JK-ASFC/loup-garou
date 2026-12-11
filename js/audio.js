@@ -269,9 +269,45 @@
     tap: [12]
   };
   const canVibrate = () => typeof navigator !== "undefined" && "vibrate" in navigator;
+
+  // Fallback sonore pour les appareils sans support vibration (ex: iOS Safari)
+  function playTone(freq, duration) {
+    if (!prefs.sound) return;
+    const c = init();
+    if (!c || c.state === "suspended") { try { c.resume(); } catch(e){} }
+    if (!c) return;
+    const t = c.currentTime;
+    const o = c.createOscillator();
+    const g = c.createGain();
+    o.type = "sine";
+    o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.15, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + duration);
+    o.connect(g);
+    g.connect(c.destination);
+    o.start(t);
+    o.stop(t + duration);
+  }
+
   function vibrate(kind) {
-    if (!prefs.vib || !canVibrate()) return false;
-    try { return navigator.vibrate(PATTERNS[kind] || kind); } catch (e) { return false; }
+    if (!prefs.vib) return false;
+    
+    // Vérification stricte de l'API Vibration (souvent absente ou bloquée sur iOS)
+    const hasVibrate = typeof navigator !== "undefined" && "vibrate" in navigator;
+    
+    if (hasVibrate) {
+      try { 
+        return navigator.vibrate(PATTERNS[kind] || kind); 
+      } catch (e) { 
+        // Si l'appel échoue (ex: SecurityError), on fallback
+        playTone(800, 0.1); 
+        return false; 
+      }
+    }
+
+    // Fallback par défaut si l'API n'existe pas (iOS Safari notamment)
+    playTone(800, 0.1);
+    return false;
   }
 
   function setPref(k, v) {
