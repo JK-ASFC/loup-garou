@@ -336,7 +336,7 @@
     "n.win.nobody": "The village is deserted… no one survived."
   };
 
-  let cur = "fr";
+  let cur = document.documentElement.lang || "fr";
   const find = (code) => LANGS.find((l) => l.code === code);
 
   function t(k, p) {
@@ -362,6 +362,7 @@
     const l = find(cur);
     document.documentElement.lang = cur;
     document.documentElement.dir = l.dir || "ltr";
+    try { document.querySelector('meta[name="content-language"]')?.setAttribute("content", cur); } catch (e) { /* ignore */ }
     try { localStorage.setItem("lg.lang", cur); } catch (e) { /* ignore */ }
   }
 
