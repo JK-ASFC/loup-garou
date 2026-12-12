@@ -267,14 +267,15 @@
     <g filter="url(#hand)" fill="#0a0818">${pines("#0a0818", 186)}<path d="M0,186 L200,186 L200,200 L0,200 Z"/></g>
     <circle cx="82" cy="150" r="4" fill="#ffd23f" filter="url(#glow)"/><circle cx="98" cy="150" r="4" fill="#ffd23f" filter="url(#glow)"/>`;
 
-  function svg(inner) {
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs>${DEFS}</defs>${inner}<rect width="200" height="200" filter="url(#grain)" opacity=".45"/></svg>`;
+  function svg(inner, label) {
+    const aria = label ? ` aria-label="${label}"` : "";
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"${aria}><defs>${DEFS}</defs>${inner}<rect width="200" height="200" filter="url(#grain)" opacity=".45"/></svg>`;
   }
   const cache = {};
   function uri(role) {
     if (!cache[role]) {
       const f = role === "back" ? BACK : ART[role];
-      cache[role] = f ? "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg(f())) : "";
+      cache[role] = f ? "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg(f(), role)) : "";
     }
     return cache[role];
   }
