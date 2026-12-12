@@ -291,25 +291,32 @@
 
   function vibrate(kind) {
     if (!prefs.vib) return false;
-    
-    // Vérification de l'API Vibration et support iOS 17+
+
     const ua = navigator.userAgent;
-    const isIOS = /iPad|iPhone|iPod/.test(ua);
-    const iosVersionMatch = ua.match(/OS (\d+)_(\d+)/);
-    const iosMajorVersion = iosVersionMatch ? parseInt(iosVersionMatch[1], 10) : 0;
-    
-    // iOS 17+ supporte l'API Vibration dans Safari
-    if (typeof navigator !== "undefined" && "vibrate" in navigator) {
-      try { 
-        return navigator.vibrate(PATTERNS[kind] || kind); 
-      } catch (e) { 
-        // Si l'appel échoue (ex: SecurityError), on fallback
-        playTone(800, 0.1); 
-        return false; 
+    // Détection iOS 17+ : Safari (Version/17.) ou Chrome sur iOS (CriOS/)
+    const isIOS17Plus = /Version\/17\./.test(ua) || /CriOS/.test(ua);
+
+    if (isIOS17Plus && typeof navigator !== "undefined" && "vibrate" in navigator) {
+      try {
+        return navigator.vibrate(PATTERNS[kind] || kind);
+      } catch (e) {
+        // Si l'appel échoue, on fallback sur le son
+        playTone(800, 0.1);
+        return false;
       }
     }
 
-    // Fallback par défaut si l'API n'existe pas (iOS < 17 notamment)
+    // Fallback pour les anciens navigateurs ou non-iOS
+    if (typeof navigator !== "undefined" && "vibrate" in navigator) {
+      try {
+        return navigator.vibrate(PATTERNS[kind] || kind);
+      } catch (e) {
+        playTone(800, 0.1);
+        return false;
+      }
+    }
+
+    // Fallback par défaut si l'API n'existe pas du tout
     playTone(800, 0.1);
     return false;
   }
