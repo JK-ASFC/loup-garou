@@ -7,6 +7,16 @@
 (function () {
   "use strict";
   const cfg = window.LG_CONFIG || {};
+
+  /* ---------- Indicateur de latence ---------- */
+  let lastPing = Date.now();
+  function updateLatencyIndicator() {
+    const el = document.getElementById("net-status");
+    if (!el) return;
+    const diff = Date.now() - lastPing;
+    if (diff > 500) el.classList.add("slow");
+    else el.classList.remove("slow");
+  }
   const BASE = (cfg.supabaseUrl || "").replace(/\/+$/, "");
   const KEY = cfg.supabaseAnonKey || "";
 
@@ -45,6 +55,8 @@
     ws.onmessage = (e) => {
       let m; try { m = JSON.parse(e.data); } catch (x) { return; }
       if (window.LGNet.debug) console.log("rt<", m.topic, m.event, m.join_ref, JSON.stringify(m.payload).slice(0, 160));
+      lastPing = Date.now();
+      updateLatencyIndicator();
       const c = this.chans[m.topic];
       if (!c) return;
       if (m.event === "phx_reply" && m.ref === c.joinRef) {
@@ -78,6 +90,8 @@
   };
   Realtime.prototype.push = function (topic, event, payload, joinRef) {
     if (!this.ws || this.ws.readyState !== 1) return false;
+    lastPing = Date.now();
+    updateLatencyIndicator();
     const ref = String(++this.ref);
     // une inscription (phx_join) porte sa propre référence comme join_ref
     try { this.ws.send(JSON.stringify({ topic, event, payload, ref, join_ref: joinRef === true ? ref : joinRef })); } catch (e) { return false; }
@@ -234,4 +248,5 @@
 
   window.LGNet = { Realtime, post, keys, shared, seal, open, tryOpen, sign, verify, fingerprint, hostSigner, validPub, pad, hasCrypto: !!subtle, configured: !!(BASE && KEY) };
   window.LGNet.debug = false;
+  updateLatencyIndicator();
 })();
