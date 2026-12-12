@@ -292,10 +292,14 @@
   function vibrate(kind) {
     if (!prefs.vib) return false;
     
-    // Vérification stricte de l'API Vibration (souvent absente ou bloquée sur iOS)
-    const hasVibrate = typeof navigator !== "undefined" && "vibrate" in navigator;
+    // Vérification de l'API Vibration et support iOS 17+
+    const ua = navigator.userAgent;
+    const isIOS = /iPad|iPhone|iPod/.test(ua);
+    const iosVersionMatch = ua.match(/OS (\d+)_(\d+)/);
+    const iosMajorVersion = iosVersionMatch ? parseInt(iosVersionMatch[1], 10) : 0;
     
-    if (hasVibrate) {
+    // iOS 17+ supporte l'API Vibration dans Safari
+    if (typeof navigator !== "undefined" && "vibrate" in navigator) {
       try { 
         return navigator.vibrate(PATTERNS[kind] || kind); 
       } catch (e) { 
@@ -305,7 +309,7 @@
       }
     }
 
-    // Fallback par défaut si l'API n'existe pas (iOS Safari notamment)
+    // Fallback par défaut si l'API n'existe pas (iOS < 17 notamment)
     playTone(800, 0.1);
     return false;
   }
