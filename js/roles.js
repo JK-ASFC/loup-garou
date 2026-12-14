@@ -269,7 +269,8 @@
 
   function svg(inner, label) {
     const aria = label ? ` aria-label="${label}"` : "";
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"${aria}><defs>${DEFS}</defs>${inner}<rect width="200" height="200" filter="url(#grain)" opacity=".45"/></svg>`;
+    const lang = (window.LGI18n && window.LGI18n.lang()) || "fr";
+    return `<svg xmlns="http://www.w3.org/2000/svg" lang="${lang}" viewBox="0 0 200 200"${aria}><defs>${DEFS}</defs>${inner}<rect width="200" height="200" filter="url(#grain)" opacity=".45"/></svg>`;
   }
   const cache = {};
   function uri(role) {
