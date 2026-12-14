@@ -239,6 +239,7 @@
 
   /* ================= JOUEUR ================= */
   P.joinGame = async function (code, fp) {
+    if (typeof code !== "string" || code.replace(/[^A-Z]/g, "").length !== 4) throw new Error("Le code doit contenir 4 lettres");
     const RT = realtime();
     this.code = code;
     this.expectFp = fp || null;
