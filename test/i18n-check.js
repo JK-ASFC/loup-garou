@@ -1,6 +1,6 @@
 // Vérifie que toutes les clés utilisées existent dans chaque langue : node test/i18n-check.js
 const fs = require("fs"), path = require("path");
-global.window = { LG_I18N: {} }; global.document = {}; global.navigator = {};
+global.window = { LG_I18N: {} }; global.document = { documentElement: {} }; global.navigator = {};
 eval(fs.readFileSync(path.join(__dirname, "../js/i18n.js"), "utf8"));
 const D = window.LG_I18N;
 const app = fs.readFileSync(path.join(__dirname, "../js/app.js"), "utf8");
@@ -18,7 +18,7 @@ roles.forEach((r) => { used.add("role." + r); used.add("desc." + r); });
 ["join","kick","lobby"].forEach((x) => used.add("sys." + x));
 ["wolves","dead"].forEach((x) => used.add("chat.chan." + x));
 ["off","ok","nohost"].forEach((x) => used.add("conn." + x));
-["sound","ambient","voice","vib"].forEach((x) => used.add("set." + x));
+["sound","touch","ambient","voice","vib"].forEach((x) => used.add("set." + x));
 const dyn = [...used].filter((k) => k.endsWith("."));
 dyn.forEach((k) => used.delete(k));
 for (const f of fs.readdirSync(path.join(__dirname, "../js/lang"))) eval(fs.readFileSync(path.join(__dirname, "../js/lang", f), "utf8"));

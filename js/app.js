@@ -86,6 +86,9 @@
   const roleName = (r) => t("role." + r);
   const teamOf = (r) => (LG.META[r] || {}).team;
   const act = (a) => ui.sess && ui.sess.act(a);
+  // Sons des touches : coupés par défaut (réglage « touch »), et toujours muets
+  // la nuit, car un clic audible trahirait le joueur ou le narrateur qui agit.
+  const tap = (name) => { if (A.prefs().touch && !(pub() && pub().phase === "night")) A.play(name); };
 
   function avatar(p, cls) {
     if (!p) return "";
@@ -209,7 +212,7 @@
     const lastId = msgs.length ? msgs[msgs.length - 1].id : 0;
     if (lastId > ui.lastChatId) {
       const news = msgs.filter((m) => m.id > ui.lastChatId && m.f && m.f !== me.id);
-      if (!first && news.length) { if (!ui.chatOpen && ui.screen === "game") ui.unread += news.length; A.play("pop"); }
+      if (!first && news.length) { if (!ui.chatOpen && ui.screen === "game") ui.unread += news.length; if (p.phase === "lobby") A.play("pop"); else tap("pop"); }
       ui.lastChatId = lastId;
     }
     try { sessionStorage.setItem("lg.active", p.code); localStorage.setItem("lg.last", JSON.stringify({ code: p.code, at: Date.now() })); } catch (e) { /* ignore */ }
@@ -908,7 +911,7 @@
     return `<div class="ov modal" data-a="close-ov" data-k="prefs"><div class="sheet" data-stop="1">
       <h2>⚙️ ${esc(t("set.title"))}</h2>
       <div class="set-row"><span>🌐 ${esc(t("set.lang"))}</span><select data-a="lang">${I.LANGS.map((l) => `<option value="${l.code}" ${I.lang() === l.code ? "selected" : ""}>${esc(l.name)}</option>`).join("")}</select></div>
-      ${row("sound", "🔊")}${row("ambient", "🌲")}${A.hasVoice() ? row("voice", "🗣️") : ""}${A.canVibrate() ? row("vib", "📳") : `<p class="hint">📳 ${esc(t("set.noVib"))}</p>`}
+      ${row("sound", "🔊")}${row("touch", "👆")}${row("ambient", "🌲")}${A.hasVoice() ? row("voice", "🗣️") : ""}${A.canVibrate() ? row("vib", "📳") : `<p class="hint">📳 ${esc(t("set.noVib"))}</p>`}
       <button class="btn" data-a="testvib">📳 ${esc(t("set.test"))}</button>
       <button class="btn btn-gold" data-a="close-ov">${esc(t("ui.close"))}</button></div></div>`;
   }
@@ -1079,8 +1082,8 @@
       case "home": if (!ui.sess) render(); break;
       case "menu": ui.menu = true; break;
       case "avatar": ui.avatarPick = !ui.avatarPick; readName(); break;
-      case "setav": me.av = v; saveMe(); A.play("select"); readName(); syncProfile(); break;
-      case "setcol": me.col = v; saveMe(); A.play("select"); readName(); syncProfile(); break;
+      case "setav": me.av = v; saveMe(); tap("select"); readName(); syncProfile(); break;
+      case "setcol": me.col = v; saveMe(); tap("select"); readName(); syncProfile(); break;
       case "create": createGame(); return;
       case "join": joinGame(($("#codeIn") || {}).value); return;
       case "resume": joinGame(v); return;
@@ -1091,29 +1094,29 @@
       case "share": share(); return;
       case "qr": ui.qr = !ui.qr; break;
       case "kick": if (confirm(t("lobby.kickConfirm", { name: pname(id) }))) act({ t: "kick", id }); return;
-      case "roleinfo": ui.roleInfo = v; A.play("flip"); break;
-      case "role": { const st = pub().settings; act({ t: "settings", patch: { roles: { [v]: (st.roles[v] || 0) + +el.dataset.d } } }); A.play("click"); return; }
-      case "set": act({ t: "settings", patch: { [el.dataset.k2]: +v } }); A.play("click"); return;
-      case "start": A.play("magic"); act({ t: "start" }); return;
+      case "roleinfo": ui.roleInfo = v; tap("flip"); break;
+      case "role": { const st = pub().settings; act({ t: "settings", patch: { roles: { [v]: (st.roles[v] || 0) + +el.dataset.d } } }); tap("click"); return; }
+      case "set": act({ t: "settings", patch: { [el.dataset.k2]: +v } }); tap("click"); return;
+      case "start": tap("magic"); act({ t: "start" }); return;
       case "burst": ui.sess && ui.sess.burst(v); A.vibrate("tap"); return;
       case "react-open": ui.reactFor = ui.reactFor === +id ? null : +id; break;
-      case "react": act({ t: "react", id: +id, e: v }); ui.reactFor = null; A.play("pop"); break;
+      case "react": act({ t: "react", id: +id, e: v }); ui.reactFor = null; tap("pop"); break;
       case "chat": ui.chatOpen = true; ui.unread = 0; break;
       case "drawer": ui.drawer = v; break;
-      case "flip": ui.flipped.deal = !ui.flipped.deal; A.play(ui.flipped.deal ? "reveal" : "flip"); A.vibrate("tap"); break;
-      case "ready": act({ t: "ready" }); A.play("select"); return;
-      case "sel": ui.sel = ui.sel[0] === id ? [] : [id]; A.play("click"); A.vibrate("tap"); break;
-      case "sel2": ui.sel = ui.sel.includes(id) ? ui.sel.filter((x) => x !== id) : ui.sel.concat(id).slice(-2); A.play("click"); A.vibrate("tap"); break;
-      case "confirm": if (ui.sel[0]) { act({ t: "pick", ids: [ui.sel[0]] }); A.play("select"); } return;
-      case "confirm2": if (ui.sel.length === 2) { act({ t: "pick", ids: ui.sel.slice() }); A.play("select"); } return;
+      case "flip": ui.flipped.deal = !ui.flipped.deal; tap(ui.flipped.deal ? "reveal" : "flip"); A.vibrate("tap"); break;
+      case "ready": act({ t: "ready" }); tap("select"); return;
+      case "sel": ui.sel = ui.sel[0] === id ? [] : [id]; tap("click"); A.vibrate("tap"); break;
+      case "sel2": ui.sel = ui.sel.includes(id) ? ui.sel.filter((x) => x !== id) : ui.sel.concat(id).slice(-2); tap("click"); A.vibrate("tap"); break;
+      case "confirm": if (ui.sel[0]) { act({ t: "pick", ids: [ui.sel[0]] }); tap("select"); } return;
+      case "confirm2": if (ui.sel.length === 2) { act({ t: "pick", ids: ui.sel.slice() }); tap("select"); } return;
       case "pick-none": act({ t: "pick", ids: [null] }); return;
-      case "wolfvote": { const pv = priv(); const cur = pv.act && pv.act.votes && pv.act.votes[me.id]; act({ t: "pick", ids: [cur === id ? null : id] }); A.play("click"); A.vibrate("tap"); return; }
-      case "vote": { const st = G().step; const cur = st.votes && st.votes[me.id]; act({ t: "vote", id: cur === id ? null : id }); A.play("click"); A.vibrate("tap"); return; }
-      case "w-save": ui.witch.save = !ui.witch.save; A.play("click"); break;
-      case "w-poison": ui.witch.poisonMode = !ui.witch.poisonMode; if (!ui.witch.poisonMode) ui.witch.kill = null; A.play("click"); break;
-      case "w-kill": ui.witch.kill = ui.witch.kill === id ? null : id; A.play("click"); break;
-      case "w-done": act({ t: "witch", save: ui.witch.save, kill: ui.witch.kill }); A.play("select"); return;
-      case "nskip": act({ t: "nskip" }); A.play("click"); return;
+      case "wolfvote": { const pv = priv(); const cur = pv.act && pv.act.votes && pv.act.votes[me.id]; act({ t: "pick", ids: [cur === id ? null : id] }); tap("click"); A.vibrate("tap"); return; }
+      case "vote": { const st = G().step; const cur = st.votes && st.votes[me.id]; act({ t: "vote", id: cur === id ? null : id }); tap("click"); A.vibrate("tap"); return; }
+      case "w-save": ui.witch.save = !ui.witch.save; tap("click"); break;
+      case "w-poison": ui.witch.poisonMode = !ui.witch.poisonMode; if (!ui.witch.poisonMode) ui.witch.kill = null; tap("click"); break;
+      case "w-kill": ui.witch.kill = ui.witch.kill === id ? null : id; tap("click"); break;
+      case "w-done": act({ t: "witch", save: ui.witch.save, kill: ui.witch.kill }); tap("select"); return;
+      case "nskip": act({ t: "nskip" }); tap("click"); return;
       case "nadd": act({ t: "nadd" }); return;
       case "npause": act({ t: "npause" }); return;
       case "hostmenu": ui.hostMenu = !ui.hostMenu; break;
@@ -1156,7 +1159,7 @@
     if (!x) return;
     act({ t: "chat", x });
     inp.value = "";
-    A.play("pop");
+    tap("pop");
   });
   document.addEventListener("focusout", (e) => { if (e.target.id === "nameIn") { readName(); syncProfile(); } });
 

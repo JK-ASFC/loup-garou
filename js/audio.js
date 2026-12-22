@@ -5,7 +5,7 @@
 (function () {
   "use strict";
   const LS = "lg.audio";
-  let prefs = { sound: true, ambient: true, voice: true, vib: true, vol: 0.8 };
+  let prefs = { sound: true, touch: false, ambient: true, voice: true, vib: true, vol: 0.8 };
   try { Object.assign(prefs, JSON.parse(localStorage.getItem(LS) || "{}")); } catch (e) { /* ignore */ }
   const save = () => { try { localStorage.setItem(LS, JSON.stringify(prefs)); } catch (e) { /* ignore */ } };
 

@@ -102,7 +102,7 @@ window.LG_I18N.pt = {
   "rules.ios": "No iPhone, o Safari não permite vibrar: a voz do contador (ou o narrador) chama os papéis.",
   "rules.narrT": "Modo narrador", "rules.narr": "Um jogador pode ser narrador: não joga, vê todos os papéis e ações da noite no telemóvel, lê o texto sugerido e faz avançar o jogo.",
   "rules.rolesT": "Os papéis",
-  "set.title": "Definições", "set.lang": "Idioma", "set.sound": "Efeitos sonoros", "set.ambient": "Ambiente (floresta, vento…)",
+  "set.title": "Definições", "set.lang": "Idioma", "set.sound": "Efeitos sonoros", "set.touch": "Sons ao tocar (mudos à noite)", "set.ambient": "Ambiente (floresta, vento…)",
   "set.voice": "Voz do contador", "set.vib": "Vibrações", "set.noVib": "Este telemóvel não vibra (iPhone): confia na voz.", "set.test": "Testar a vibração",
   "conn.joining": "A ligar ao jogo…", "conn.creating": "A criar o jogo…", "conn.nohost": "O anfitrião não responde… o jogo continua quando voltar.",
   "conn.off": "Ligação perdida, a religar…", "conn.ok": "Ligado",

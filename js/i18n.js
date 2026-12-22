@@ -130,7 +130,7 @@
     "rules.narrT": "Le mode narrateur", "rules.narr": "Un joueur peut être narrateur : il ne joue pas, voit tous les rôles et les actions de la nuit sur son téléphone, lit le texte proposé et fait avancer la partie.",
     "rules.rolesT": "Les rôles",
 
-    "set.title": "Réglages", "set.lang": "Langue", "set.sound": "Effets sonores", "set.ambient": "Ambiance (forêt, vent…)",
+    "set.title": "Réglages", "set.lang": "Langue", "set.sound": "Effets sonores", "set.touch": "Sons des touches (muets la nuit)", "set.ambient": "Ambiance (forêt, vent…)",
     "set.voice": "Voix du conteur", "set.vib": "Vibrations", "set.noVib": "Ce téléphone ne peut pas vibrer (iPhone) : fie-toi à la voix.", "set.test": "Tester la vibration",
     "conn.joining": "Connexion à la partie…", "conn.creating": "Création de la partie…", "conn.nohost": "L'hôte ne répond plus… la partie reprendra dès son retour.",
     "conn.off": "Connexion perdue, reconnexion…", "conn.ok": "Connecté",
@@ -285,7 +285,7 @@
     "rules.ios": "On iPhone, Safari doesn't allow vibration: the storyteller's voice (or the narrator) calls the roles.",
     "rules.narrT": "Narrator mode", "rules.narr": "One player can be the narrator: they don't play, see every role and night action on their phone, read the suggested text and move the game forward.",
     "rules.rolesT": "Roles",
-    "set.title": "Settings", "set.lang": "Language", "set.sound": "Sound effects", "set.ambient": "Ambience (forest, wind…)",
+    "set.title": "Settings", "set.lang": "Language", "set.sound": "Sound effects", "set.touch": "Tap sounds (silent at night)", "set.ambient": "Ambience (forest, wind…)",
     "set.voice": "Storyteller voice", "set.vib": "Vibrations", "set.noVib": "This phone can't vibrate (iPhone): rely on the voice.", "set.test": "Test vibration",
     "conn.joining": "Joining the game…", "conn.creating": "Creating the game…", "conn.nohost": "The host isn't responding… the game resumes when they're back.",
     "conn.off": "Connection lost, reconnecting…", "conn.ok": "Connected",

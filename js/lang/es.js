@@ -102,7 +102,7 @@ window.LG_I18N.es = {
   "rules.ios": "En iPhone, Safari no permite vibrar: la voz del narrador llama a los roles.",
   "rules.narrT": "Modo narrador", "rules.narr": "Un jugador puede ser narrador: no juega, ve todos los roles y las acciones nocturnas en su móvil, lee el texto propuesto y hace avanzar la partida.",
   "rules.rolesT": "Los roles",
-  "set.title": "Ajustes", "set.lang": "Idioma", "set.sound": "Efectos de sonido", "set.ambient": "Ambiente (bosque, viento…)",
+  "set.title": "Ajustes", "set.lang": "Idioma", "set.sound": "Efectos de sonido", "set.touch": "Sonidos al tocar (mudos de noche)", "set.ambient": "Ambiente (bosque, viento…)",
   "set.voice": "Voz del narrador", "set.vib": "Vibraciones", "set.noVib": "Este móvil no puede vibrar (iPhone): fíate de la voz.", "set.test": "Probar la vibración",
   "conn.joining": "Conectando con la partida…", "conn.creating": "Creando la partida…", "conn.nohost": "El anfitrión no responde… la partida seguirá cuando vuelva.",
   "conn.off": "Conexión perdida, reconectando…", "conn.ok": "Conectado",

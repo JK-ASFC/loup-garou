@@ -102,7 +102,7 @@ window.LG_I18N.it = {
   "rules.ios": "Su iPhone Safari non permette di vibrare: la voce del cantastorie (o il narratore) chiama i ruoli.",
   "rules.narrT": "Modalità narratore", "rules.narr": "Un giocatore può fare il narratore: non gioca, vede tutti i ruoli e le azioni notturne sul telefono, legge il testo proposto e fa avanzare la partita.",
   "rules.rolesT": "I ruoli",
-  "set.title": "Impostazioni", "set.lang": "Lingua", "set.sound": "Effetti sonori", "set.ambient": "Atmosfera (bosco, vento…)",
+  "set.title": "Impostazioni", "set.lang": "Lingua", "set.sound": "Effetti sonori", "set.touch": "Suoni dei tasti (muti di notte)", "set.ambient": "Atmosfera (bosco, vento…)",
   "set.voice": "Voce del cantastorie", "set.vib": "Vibrazioni", "set.noVib": "Questo telefono non vibra (iPhone): affidati alla voce.", "set.test": "Prova la vibrazione",
   "conn.joining": "Connessione alla partita…", "conn.creating": "Creazione della partita…", "conn.nohost": "L'host non risponde… la partita riprende al suo ritorno.",
   "conn.off": "Connessione persa, riconnessione…", "conn.ok": "Connesso",

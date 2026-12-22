@@ -102,7 +102,7 @@ window.LG_I18N.de = {
   "rules.ios": "Auf dem iPhone kann Safari nicht vibrieren: Die Stimme des Erzählers (oder der Erzähler) ruft die Rollen auf.",
   "rules.narrT": "Erzählermodus", "rules.narr": "Ein Spieler kann Erzähler sein: Er spielt nicht mit, sieht alle Rollen und nächtlichen Aktionen auf seinem Handy, liest den vorgeschlagenen Text vor und treibt das Spiel voran.",
   "rules.rolesT": "Die Rollen",
-  "set.title": "Einstellungen", "set.lang": "Sprache", "set.sound": "Soundeffekte", "set.ambient": "Atmosphäre (Wald, Wind…)",
+  "set.title": "Einstellungen", "set.lang": "Sprache", "set.sound": "Soundeffekte", "set.touch": "Tastentöne (nachts stumm)", "set.ambient": "Atmosphäre (Wald, Wind…)",
   "set.voice": "Stimme des Erzählers", "set.vib": "Vibrationen", "set.noVib": "Dieses Handy kann nicht vibrieren (iPhone): Hör auf die Stimme.", "set.test": "Vibration testen",
   "conn.joining": "Verbinde mit dem Spiel…", "conn.creating": "Spiel wird erstellt…", "conn.nohost": "Der Gastgeber antwortet nicht… das Spiel geht weiter, sobald er zurück ist.",
   "conn.off": "Verbindung verloren, verbinde neu…", "conn.ok": "Verbunden",
