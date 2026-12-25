@@ -168,12 +168,14 @@
     if (p) {
       if (p.pk && info.pk && JSON.stringify(p.pk) !== JSON.stringify(info.pk)) return false; // usurpation
       if (!p.pk && info.pk) p.pk = info.pk;
+      if (!p.sk && info.sk) p.sk = info.sk; // clé de signature : permet de devenir hôte à son tour
       if (S.phase === "lobby") { p.name = name; p.av = av; p.col = col; }
       p.on = true; p.offAt = null;
     } else {
       if (S.players.length >= MAX_LOBBY) return false;
-      p = { id: info.id, name, av, col, pk: info.pk || null, on: true, at: this.now() };
+      p = { id: info.id, name, av, col, pk: info.pk || null, sk: info.sk || null, on: true, at: this.now() };
       S.players.push(p);
+      if (S.split) S.split.groups.forEach((x, i) => { if (i) x.ids = x.ids.filter((y) => y !== p.id); }); // de retour au grand salon
       if (S.phase === "lobby") this.sysChat("join", { n: name });
       this.syncAutoRoles();
     }
@@ -184,6 +186,12 @@
   P.setOnline = function (id, on) {
     const p = this.player(id);
     if (p && p.on !== on) { p.on = on; p.offAt = on ? null : this.now(); this.bump(); }
+    // parti dans son village : il quitte cette salle d'attente
+    const S = this.S;
+    if (p && !on && S.phase === "lobby" && S.split && S.split.groups.some((x, i) => i > 0 && x.code && x.ids.includes(id))) {
+      S.players = S.players.filter((x) => x.id !== id);
+      this.syncAutoRoles();
+    }
   };
 
   // Absent depuis longtemps : le jeu agit à sa place pour ne pas bloquer la partie
@@ -1348,6 +1356,32 @@
     }
     this.scoreGuesses("vote", res.deaths);
     this.startStep("verdict", { res });
+  };
+
+  /* ---------- Un seul téléphone qui passe de main en main ----------
+     plan[joueur] = { étape: choix } : la nuit est jouée d'un coup. */
+  P.playNight = function (plan) {
+    const S = this.S;
+    let guard = 0;
+    while (S.phase === "night" && guard++ < 200) {
+      const step = S.g.step;
+      if (step.sub === "act") {
+        for (const id of this.actors(step)) {
+          const c = (plan[id] || {})[step.t];
+          if (c === undefined || step.done[id]) continue;
+          if (step.t === "witch") this.onWitch(id, c); else this.onPick(id, c);
+        }
+      }
+      this.advanceSub();
+    }
+  };
+  // Vote à main levée : la table indique qui est éliminé
+  P.tableVote = function (id) {
+    const g = this.S.g;
+    if (!g || !g.step || g.step.t !== "vote" || (id && !g.alive[id])) return;
+    g.voteLog.push({ day: g.day, votes: {}, count: {}, order: [], second: false, secret: false, out: null });
+    g.raven = null; g.marks = []; g.mute = null;
+    this.verdict(id ? { id, count: {} } : { none: true, count: {} });
   };
 
   /* ---------- Victoire ---------- */

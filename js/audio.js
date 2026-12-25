@@ -5,7 +5,8 @@
 (function () {
   "use strict";
   const LS = "lg.audio";
-  let prefs = { sound: true, touch: false, ambient: true, voice: true, vib: true, vol: 0.8 };
+  let prefs = { sound: true, touch: false, ambient: true, voice: true, vib: true, dark: true, signal: "light", vol: 0.8 };
+  let hushed = false, stillVib = false, isNight = false; // silence demandé par la partie
   try { Object.assign(prefs, JSON.parse(localStorage.getItem(LS) || "{}")); } catch (e) { /* ignore */ }
   const save = () => { try { localStorage.setItem(LS, JSON.stringify(prefs)); } catch (e) { /* ignore */ } };
 
@@ -156,6 +157,9 @@
     },
     lose(t) { [392, 370, 349, 262].forEach((f, i) => osc("sawtooth", f, sfx, t + i * 0.35, 0.03, 0.06, 0.5, true)); },
     gavel(t) { [0, 0.25, 0.5].forEach((d) => { osc("triangle", 180, sfx, t + d, 0.002, 0.4, 0.12, true); noise(sfx, t + d, 0.06, "bandpass", 1200, 2, 0.3, 0.001); }); },
+    // appel discret : deux battements très graves
+    low(t) { [0, 0.5].forEach((d) => osc("sine", 95, sfx, t + d, 0.05, 0.5, 0.35)); },
+    growl(t) { const n = noise(sfx, t, 1.3, "lowpass", 240, 3, 0.7, 0.15, true); n.fl.frequency.linearRampToValueAtTime(130, t + 1.3); osc("sawtooth", 58, sfx, t, 0.15, 0.22, 1.1, true); },
     shot(t) { noise(sfx, t, 0.5, "lowpass", 1800, 0.8, 0.9, 0.001, true); const o = osc("sine", 120, sfx, t, 0.001, 0.6, 0.4); o.frequency.exponentialRampToValueAtTime(40, t + 0.3); },
     rooster(t) {
       const o = ctx.createOscillator(), g = ctx.createGain(), bp = ctx.createBiquadFilter();
@@ -168,7 +172,7 @@
   };
 
   function play(name, delay) {
-    if (!prefs.sound) return;
+    if (!prefs.sound || hushed) return;
     if (!init()) return;
     if (ctx.state === "suspended") ctx.resume();
     const f = FX[name];
@@ -202,6 +206,7 @@
   }
 
   function setAmbient(kind) {
+    if (hushed) kind = null;
     if (kind === ambKind) return;
     ambKind = kind;
     if (!init()) return;
@@ -272,7 +277,7 @@
 
   // Fallback sonore pour les appareils sans support vibration (ex: iOS Safari)
   function playTone(freq, duration) {
-    if (!prefs.sound) return;
+    if (!prefs.sound || hushed || isNight) return; // la nuit, un bip trahirait le joueur appelé
     const c = init();
     if (!c || c.state === "suspended") { try { c.resume(); } catch(e){} }
     if (!c) return;
@@ -290,7 +295,7 @@
   }
 
   function vibrate(kind) {
-    if (!prefs.vib) return false;
+    if (!prefs.vib || stillVib) return false;
 
     const ua = navigator.userAgent;
     // Détection iOS 17+ : Safari (Version/17.) ou Chrome sur iOS (CriOS/)
@@ -329,7 +334,16 @@
     if (k === "voice" && !v && window.speechSynthesis) speechSynthesis.cancel();
   }
 
+  // Silence des téléphones ; still : sans vibration non plus
+  function hush(on, still) {
+    stillVib = !!still;
+    if (hushed === !!on) return;
+    hushed = !!on;
+    if (hushed) { stopAmbient(); ambKind = null; }
+  }
+
   window.LGAudio = {
+    hush, night(on) { isNight = !!on; },
     unlock, play, setAmbient, say, vibrate, canVibrate,
     prefs: () => Object.assign({}, prefs), setPref,
     setLang(l) { voiceLang = l; },

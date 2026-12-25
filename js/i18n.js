@@ -339,8 +339,16 @@
   let cur = document.documentElement.lang || "fr";
   const find = (code) => LANGS.find((l) => l.code === code);
 
+  // Textes ajoutés dans js/texts.js : une ligne par clé, dans l'ordre de LANGS.
+  // Une clé suivie de « ~ » est la version douce (mode colo).
+  const X = window.LG_TEXTS = window.LG_TEXTS || {};
+  let isSoft = false;
+  const get = (k) => {
+    const x = X[k];
+    return (D[cur] && D[cur][k]) || (x && (x[LANGS.findIndex((l) => l.code === cur)] || x[1] || x[0])) || (D.en && D.en[k]) || D.fr[k];
+  };
   function t(k, p) {
-    let s = (D[cur] && D[cur][k]) || (D.en && D.en[k]) || D.fr[k] || k;
+    let s = (isSoft && get(k + "~")) || get(k) || k;
     if (p) s = s.replace(/\{(\w+)\}/g, (m, x) => (p[x] != null ? p[x] : m));
     return s;
   }
@@ -382,6 +390,7 @@
 
   window.LGI18n = {
     LANGS, t, setLang,
+    soft(on) { isSoft = !!on; },
     init: () => setLang(detect()),
     lang: () => cur,
     locale: () => (find(cur) || {}).locale || "fr-FR"
