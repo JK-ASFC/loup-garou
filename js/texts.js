@@ -3,7 +3,7 @@
    Une ligne par clé : français, anglais, espagnol, portugais, italien,
    allemand. « clé~ » : version douce, pour le mode colo.
    ============================================================= */
-window.LG_TEXTS = {
+window.LG_TEXTS = Object.assign(window.LG_TEXTS || {}, {
 "home.backLeone":["Soirée LEONE","LEONE evening","Velada LEONE","Noite LEONE","Serata LEONE","LEONE-Abend"],
 "home.local":["Un seul téléphone, sans Internet","One phone, no Internet","Un solo teléfono, sin Internet","Um só telemóvel, sem Internet","Un solo telefono, senza Internet","Ein Handy, ohne Internet"],
 "home.tv":["Écran de télé","TV screen","Pantalla de tele","Ecrã de TV","Schermo TV","Fernsehbildschirm"],
@@ -388,4 +388,4 @@ window.LG_TEXTS = {
 "act.cupid.hint~":["Ils partageront le même sort (tu peux te choisir).","They will share the same fate (you can pick yourself).","Compartirán la misma suerte (puedes elegirte).","Vão partilhar a mesma sorte (podes escolher-te).","Condivideranno la stessa sorte (puoi scegliere te stesso).","Sie teilen dasselbe Schicksal (du kannst dich selbst wählen)."],
 "tip.witch~":["Garde la potion de sommeil pour un suspect dont tu es presque sûre.","Keep the sleep potion for a suspect you're almost sure about.","Guarda la poción de sueño para un sospechoso casi seguro.","Guarda a poção do sono para um suspeito quase certo.","Tieni la pozione del sonno per un sospetto quasi certo.","Heb den Schlaftrank für einen fast sicheren Verdacht auf."],
 "chat.chan.dead~":["Les dormeurs","The sleepers","Los dormilones","Os dorminhocos","I dormiglioni","Die Schläfer"]
-};
+});

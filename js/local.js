@@ -92,7 +92,7 @@
     if (!L) return "";
     const body = { setup, deal, night, day, end }[L.stage]();
     return `<section class="game local" data-k="local-${L.stage}">
-      <div class="hud"><span class="hud-phase">📱 ${esc(t("home.local"))}</span>${L.stage !== "setup" ? `<span>${esc(t(L.S.phase === "night" ? "hud.night" : "hud.day", { n: L.S.phase === "night" ? g().n : g().day }))}</span>` : ""}<button class="btn btn-xs" data-a="l-quit">✕</button></div>${body}</section>`;
+      <div class="hud"><span class="hud-phase">📱 ${esc(L.stage === "setup" ? t("home.local") : L.stage === "deal" ? t("step.deal") : L.stage === "end" ? t("step.end") : L.stage === "night" ? t("hud.night", { n: g().n }) : t("hud.day", { n: g().day }))}</span><button class="btn btn-xs" data-a="l-quit">✕</button></div>${body}</section>`;
   }
   function setup() {
     const r = roles(), n = L.names.length, ok = n >= LG.MIN_PLAYERS && total(r) === n;

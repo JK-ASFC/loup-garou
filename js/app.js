@@ -263,7 +263,9 @@
     const p = pub();
     const g = G();
     let phase = "lobby";
-    if (ui.screen === "game" && p) {
+    const lp = ui.screen === "local" ? window.LGLocal.pub() : null; // partie sur un seul téléphone
+    if (lp) phase = lp.phase === "deal" ? "deal" : lp.phase === "day" && lp.g.step && lp.g.step.t === "dawn" ? "dawn" : lp.phase;
+    else if (ui.screen === "game" && p) {
       phase = p.phase === "night" ? "night" : p.phase === "end" ? "end" : "day";
       if (g && g.step && g.step.t === "dawn") phase = "dawn";
       if (g && g.step && g.step.t === "nightfall") phase = "dusk";
@@ -273,9 +275,9 @@
     document.body.classList.toggle("is-dead", !!(g && inGame() && !alive(me.id) && p.phase !== "end"));
     document.body.classList.toggle("is-narr", !!isNarr());
     document.body.classList.toggle("is-tv", ui.tv);
-    document.body.classList.toggle("dim", A.prefs().dark && phase === "night" && !ui.tv);
+    document.body.classList.toggle("dim", A.prefs().dark && phase === "night" && !ui.tv && !lp);
     document.body.classList.toggle("same", !!(p && p.settings.sameNight));
-    document.body.dataset.story = p ? p.settings.story : "classic";
+    document.body.dataset.story = (lp || p || { settings: { story: "classic" } }).settings.story;
     const view = $("#view");
     if (ui.tv) patch(view, V.tv());
     else if (ui.screen === "local") patch(view, window.LGLocal.view());
@@ -875,15 +877,15 @@
     const g = G();
     const w = g.winner;
     const won = (g.winners || []).includes(me.id);
-    const art = { village: "villager", wolves: "wolf", lonewolf: "lonewolf", lovers: "cupid", angel: "angel", piper: "piper", nobody: "back" }[w] || "back";
+    const face = { village: "villager", wolves: "wolf", lonewolf: "lonewolf", lovers: "cupid", angel: "angel", piper: "piper", nobody: "back" }[w] || "back";
     const deathOf = {};
     (g.log || []).forEach((l) => { if (l.k === "death") deathOf[l.p.id] = l.p.cause; });
     return `<div class="end">
       ${won ? `<div class="confetti" data-k="confetti">${Array.from({ length: 60 }, (_, i) => `<i style="--x:${(i * 37) % 100};--d:${(i % 10) / 3}s;--c:${COLORS[i % COLORS.length]};--r:${(i * 53) % 360}deg"></i>`).join("")}</div>` : ""}
-      <img class="end-art" src="${art(art)}" alt="">
+      <img class="end-art" src="${art(face)}" alt="">
       <h2 class="end-title">${esc(t("end." + w))}</h2>
       ${inGame() ? `<p class="end-me ${won ? "won" : "lost"}">${esc(t(won ? "end.won" : "end.lost"))}</p>` : ""}
-      <div class="tiles end-tiles">${g.seat.map((id) => tile(id, { role: g.roles[id], cls: (g.winners || []).includes(id) ? "winner" : "", badge: (g.lovers || []).includes(id) ? "💘" : deathOf[id] ? CAUSE_ICON[deathOf[id]] : "" + ((g.origin || {})[id] ? "🌿" : "") })).join("")}</div>
+      <div class="tiles end-tiles">${g.seat.map((id) => tile(id, { role: g.roles[id], cls: (g.winners || []).includes(id) ? "winner" : "", badge: (g.lovers || []).includes(id) ? "💘" : (CAUSE_ICON[deathOf[id]] || "") + ((g.origin || {})[id] ? "🌿" : "") })).join("")}</div>
       ${V.best()}
       ${(g.voteLog || []).length ? `<button class="btn" data-a="sheet" data-v="votes">🗺️ ${esc(t("map.title"))}</button>` : ""}
       ${storyHtml(g)}

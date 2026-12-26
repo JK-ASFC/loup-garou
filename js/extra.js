@@ -249,7 +249,8 @@
         : st.t === "dawn" ? `${eventNote(st.event)}${(st.deaths || []).map(x.deathCard).join("") || `<h2>${esc(t("n.dawn.none"))}</h2>`}`
         : st.t === "verdict" ? `${((st.res || {}).deaths || []).map(x.deathCard).join("")}${(g.voteLog || []).slice(-1).map(voteMap).join("")}`
         : st.t === "discuss" ? talk(st)
-        : st.t === "defense" ? x.defense(st) : "";
+        : st.t === "defense" ? x.defense(st)
+        : st.t === "vote" || st.t === "mayor" ? `<div class="big-emo">${st.t === "vote" ? "⚖️" : "🎖️"}</div><h2>${esc(x.stepLabel(st))}</h2>${st.secret ? `<p>🤫 ${esc(t("vote.secret"))}</p>` : ""}` : "";
       return `<section class="tv" data-k="tv-game">${night ? x.hud(true) : x.hud()}
         ${ui.subtitle ? `<div class="subtitle"><span>📜</span> ${esc(ui.subtitle)}</div>` : ""}
         <div class="tv-main"><div class="tv-big">${big}</div>

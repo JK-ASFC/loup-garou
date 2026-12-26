@@ -685,12 +685,15 @@ body.same[data-phase="night"] .tile.packmate { border-color: rgba(255, 255, 255,
 .handover h2 { font-size: 27px; overflow-wrap: anywhere; }
 .local .btn-big { margin-top: 14px; }
 .local .hud .btn { margin-left: auto; }
+.center-msg > .timer { width: 84px; height: 84px; margin: 6px auto; }
+.center-msg > .timer span { font-size: 21px; }
 
 /* =============================================================
    ÉCRAN COMMUN (télévision)
    ============================================================= */
 body.is-tv .view { max-width: 1500px; padding: 10px 3vw 30px; }
 body.is-tv .tile { pointer-events: none; }
+body.is-tv .tb-chat { display: none; }
 .tv { display: flex; flex-direction: column; gap: 2vh; }
 .tv .subtitle { font-size: clamp(20px, 2.4vw, 38px); line-height: 1.35; }
 .tv .hud { font-size: 20px; }
