@@ -744,3 +744,4 @@ body[data-story="boat"] .houses, body[data-story="boat"] .windows, body[data-sto
   .pr-page { break-before: page; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+.script > .btn-sm { margin-top: 10px; }

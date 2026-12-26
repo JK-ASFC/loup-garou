@@ -63,7 +63,7 @@ async function phone(name, opt = {}) {
   p.on("console", (m) => { if (m.type() === "error" && !/ERR_|Failed to load/.test(m.text())) errors.push(`${name} : ${m.text()}`); });
   return p;
 }
-const click = async (p, sel) => { const l = p.locator(sel).first(); await l.waitFor(); await l.evaluate((e) => e.click()); };
+const click = async (p, sel) => { const l = p.locator(sel).first(); await l.waitFor({ state: "attached" }); await l.evaluate((e) => e.click()); };
 const has = (p, sel) => p.locator(sel).count().then((n) => n > 0);
 const shot = async (p, n) => { if (SHOTS) { await wait(700); await p.screenshot({ path: path.join(SHOTS, n + ".png"), fullPage: false }); } };
 const ok = (c, msg) => { if (!c) throw new Error(msg); console.log("   ✓", msg); };

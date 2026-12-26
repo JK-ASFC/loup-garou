@@ -146,7 +146,8 @@ exports.narrateur = async () => {
   await playUntil(rest, async () => (await phase(nar)) === "night", 40000);
   await shot(nar, "narrateur");
   const step = () => nar.evaluate(() => { const e = document.querySelector(".step-name, .mini-top"); return e ? e.innerText.replace(/\s+/g, " ") : ""; });
-  await until(async () => /action|choisi|joue/i.test(await step()) || (await has(nar, '[data-a="nundo"]:not([disabled])')), "l'annulation devient possible");
+  await click(nar, '[data-a="nskip"]');
+  await until(() => has(nar, '[data-a="nundo"]:not([disabled])'), "l'annulation devient possible");
   const seen = await step();
   await click(nar, '[data-a="nskip"]'); await wait(500);
   await click(nar, '[data-a="nskip"]'); await wait(500);
@@ -167,6 +168,7 @@ exports.villages = async () => {
   const { host, l } = await room(8, { settings: (h) => click(h, '[data-a="split"][data-v="2"]') });
   const codes = async () => new Set(await Promise.all(l.map((p) => p.locator(".tb-code").innerText().catch(() => ""))));
   await until(async () => { const c = await codes(); return c.size === 2 && !c.has(""); }, "les joueurs sont répartis dans deux villages", 30000);
+  await until(async () => (await host.locator(".plist .pl").count()) === 4, "quatre joueurs restent dans le premier", 15000);
   await shot(host, "villages");
 };
 
