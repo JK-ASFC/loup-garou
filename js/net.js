@@ -246,7 +246,37 @@
     try { return await open(key, box); } catch (e) { return null; }
   }
 
-  window.LGNet = { Realtime, post, keys, shared, seal, open, tryOpen, sign, verify, fingerprint, hostSigner, validPub, pad, hasCrypto: !!subtle, configured: !!(BASE && KEY) };
+  /* ---------- Coffre de secours ----------
+     L'état complet de la partie est diffusé chiffré avec une clé K. K est
+     découpée entre les joueurs (partage de Shamir dans GF(256)) : il faut en
+     réunir plusieurs pour ouvrir le coffre, personne ne peut lire les rôles seul. */
+  const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+  for (let i = 0, x = 1; i < 255; i++) { EXP[i] = EXP[i + 255] = x; LOG[x] = i; x ^= (x << 1) ^ (x & 128 ? 0x11b : 0); x &= 255; }
+  const mul = (a, b) => (a && b ? EXP[LOG[a] + LOG[b]] : 0);
+  const div = (a, b) => (a ? EXP[LOG[a] + 255 - LOG[b]] : 0);
+  function splitKey(raw, n, t) {
+    const coef = [raw];
+    for (let i = 1; i < t; i++) coef.push(crypto.getRandomValues(new Uint8Array(raw.length)));
+    return Array.from({ length: n }, (_, i) => {
+      const x = i + 1, y = new Uint8Array(raw.length);
+      for (let b = 0; b < raw.length; b++) for (let k = t - 1; k >= 0; k--) y[b] = mul(y[b], x) ^ coef[k][b];
+      return { x, y: b64(y) };
+    });
+  }
+  function joinKey(shares) {
+    const pts = shares.map((s) => ({ x: s.x, y: unb64(s.y) }));
+    const out = new Uint8Array(pts[0].y.length);
+    pts.forEach((p, i) => {
+      let l = 1;
+      pts.forEach((q, j) => { if (i !== j) l = mul(l, div(q.x, q.x ^ p.x)); });
+      for (let b = 0; b < out.length; b++) out[b] ^= mul(p.y[b], l);
+    });
+    return out;
+  }
+  const newRawKey = () => crypto.getRandomValues(new Uint8Array(32));
+  const vaultKey = (raw) => subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt", "decrypt"]);
+
+  window.LGNet = { Realtime, splitKey, joinKey, newRawKey, vaultKey, b64, unb64, post, keys, shared, seal, open, tryOpen, sign, verify, fingerprint, hostSigner, validPub, pad, hasCrypto: !!subtle, configured: !!(BASE && KEY) };
   window.LGNet.debug = false;
   updateLatencyIndicator();
 })();
