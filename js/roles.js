@@ -135,6 +135,102 @@
       <circle cx="84" cy="104" r="5" fill="#b9f18c"/><circle cx="110" cy="100" r="4" fill="#b9f18c"/><circle cx="96" cy="94" r="3" fill="#b9f18c"/>
       <path d="M60,150 C80,160 120,160 140,150" stroke="#ff9f1c" stroke-width="3" fill="none" opacity=".6"/>`,
 
+    // Deux sœurs : profils jumeaux, une seule tresse
+    sister: () => `
+      ${bg("bsi", "#f7b7a3", "#7a2e4d")}
+      ${rays(100, 96, 14, 0, 160, "#ffe3c4", 0.18)}
+      <g filter="url(#hand)">
+        <path d="M66,54 C36,54 30,84 36,108 L30,190 L98,190 L96,110 C98,78 92,54 66,54 Z" fill="#5a1f2f" stroke="${INK}" stroke-width="4"/>
+        <path d="M134,54 C164,54 170,84 164,108 L170,190 L102,190 L104,110 C102,78 108,54 134,54 Z" fill="#c8702a" stroke="${INK}" stroke-width="4"/>
+        <ellipse cx="74" cy="96" rx="22" ry="27" fill="${PAPER}" stroke="${INK}" stroke-width="4"/>
+        <ellipse cx="126" cy="96" rx="22" ry="27" fill="${PAPER}" stroke="${INK}" stroke-width="4"/>
+        <path d="M52,92 C54,66 86,60 96,88 C80,86 66,78 52,92 Z" fill="#5a1f2f"/>
+        <path d="M148,92 C146,66 114,60 104,88 C120,86 134,78 148,92 Z" fill="#c8702a"/>
+        <path d="M66,98 q6,-5 11,0 M83,98 q4,-4 8,0 M109,98 q4,-4 8,0 M123,98 q6,-5 11,0" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M74,111 q6,5 11,0 M115,111 q6,5 11,0" stroke="#bc3b4b" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <path d="M46,190 C48,150 62,132 76,130 C92,132 98,150 100,190 Z" fill="#2a9d8f" stroke="${INK}" stroke-width="4"/>
+        <path d="M100,190 C102,150 110,132 124,130 C140,132 152,150 154,190 Z" fill="#e9c46a" stroke="${INK}" stroke-width="4"/>
+        <path d="M92,150 C96,142 104,142 108,150 C104,158 96,158 92,150 Z" fill="#bc3b4b" stroke="${INK}" stroke-width="3"/>
+      </g>`,
+
+    // Trois frères : trois bonnets, une seule écharpe
+    brother: () => `
+      ${bg("bbr", "#7fb7be", "#1d3a4a")}
+      <g filter="url(#hand)">
+        ${[[50, 104, "#c0392b"], [150, 104, "#e9a23b"], [100, 82, "#3a7d44"]].map(([x, y, c]) => `
+        <path d="M${x - 34},196 C${x - 34},${y + 44} ${x + 34},${y + 44} ${x + 34},196 Z" fill="#3b2a20" stroke="${INK}" stroke-width="4"/>
+        <circle cx="${x}" cy="${y}" r="26" fill="${PAPER}" stroke="${INK}" stroke-width="4"/>
+        <path d="M${x - 28},${y - 6} C${x - 26},${y - 44} ${x + 26},${y - 44} ${x + 28},${y - 6} C${x + 10},${y - 14} ${x - 10},${y - 14} ${x - 28},${y - 6} Z" fill="${c}" stroke="${INK}" stroke-width="4"/>
+        <circle cx="${x}" cy="${y - 38}" r="6" fill="${PAPER}" stroke="${INK}" stroke-width="3"/>
+        <circle cx="${x - 9}" cy="${y + 2}" r="3" fill="${INK}"/><circle cx="${x + 9}" cy="${y + 2}" r="3" fill="${INK}"/>
+        <path d="M${x - 8},${y + 12} q8,7 16,0" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/>`).join("")}
+        <path d="M20,142 C54,156 78,122 100,122 C122,122 146,156 180,142 L180,156 C146,170 122,138 100,138 C78,138 54,170 20,156 Z" fill="#f4d35e" stroke="${INK}" stroke-width="4"/>
+      </g>`,
+
+    // Enfant sauvage : yeux dans les fougères, ombre de loup derrière
+    wildchild: () => `
+      ${bg("bwc", "#a7c957", "#1f3d1b")}
+      <g filter="url(#hand)">
+        <path d="M44,120 L34,30 L70,66 C88,56 112,56 130,66 L166,30 L156,120 Z" fill="#12210f" opacity=".75"/>
+        <path d="M58,96 L48,64 L68,74 L74,48 L92,68 L104,42 L114,68 L134,52 L134,76 L154,68 L142,98 Z" fill="#6b3d1e" stroke="${INK}" stroke-width="4"/>
+        <ellipse cx="100" cy="106" rx="38" ry="40" fill="#e7bd92" stroke="${INK}" stroke-width="4"/>
+        <path d="M66,86 C78,72 122,72 134,86 L124,92 L112,84 L100,94 L88,84 L76,92 Z" fill="#6b3d1e"/>
+        <path d="M70,116 l16,4 M70,124 l16,2 M130,116 l-16,4 M130,124 l-16,2" stroke="#bc3b2b" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="85" cy="104" r="6" fill="#fff"/><circle cx="115" cy="104" r="6" fill="#fff"/><circle cx="86" cy="105" r="3" fill="${INK}"/><circle cx="114" cy="105" r="3" fill="${INK}"/>
+        <path d="M90,130 q10,7 20,0" stroke="${INK}" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        ${[[14, -18], [46, 12], [84, -8], [120, 10], [156, -12], [190, 16]].map(([x, r]) => `<g transform="translate(${x},200) rotate(${r})"><path d="M0,0 L0,-62" stroke="#0f2a12" stroke-width="4"/><path d="M0,-14 L-20,-26 L0,-26 L-17,-40 L0,-38 L-11,-52 L0,-64 L11,-52 L0,-38 L17,-40 L0,-26 L20,-26 Z" fill="#386641" stroke="${INK}" stroke-width="2.5"/></g>`).join("")}
+      </g>`,
+
+    // Montreur d'ours : l'ours qui grogne et sa muselière dorée
+    bear: () => `
+      ${bg("bbe", "#f2c078", "#5b2c12")}
+      ${rays(100, 100, 12, 0, 160, "#fff1cc", 0.16)}
+      <g filter="url(#hand)">
+        <path d="M22,200 C22,150 58,132 100,132 C142,132 178,150 178,200 Z" fill="#4a2a17" stroke="${INK}" stroke-width="5"/>
+        <circle cx="52" cy="52" r="20" fill="#5f3820" stroke="${INK}" stroke-width="5"/><circle cx="148" cy="52" r="20" fill="#5f3820" stroke="${INK}" stroke-width="5"/>
+        <circle cx="52" cy="52" r="9" fill="#a56b45"/><circle cx="148" cy="52" r="9" fill="#a56b45"/>
+        <ellipse cx="100" cy="92" rx="62" ry="56" fill="#6d4226" stroke="${INK}" stroke-width="5"/>
+        <ellipse cx="100" cy="116" rx="34" ry="28" fill="#c98f5e" stroke="${INK}" stroke-width="4"/>
+        <path d="M86,100 C90,94 110,94 114,100 C112,110 104,112 100,114 C96,112 88,110 86,100 Z" fill="${INK}"/>
+        <path d="M78,120 C88,114 112,114 122,120 C118,140 82,140 78,120 Z" fill="#7a1c16" stroke="${INK}" stroke-width="3"/>
+        <path d="M84,119 l4,9 l4,-10 Z M108,118 l4,10 l4,-9 Z" fill="${PAPER}"/>
+        <path d="M66,74 l20,8 M134,74 l-20,8" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="78" cy="88" r="5" fill="#ffd23f"/><circle cx="122" cy="88" r="5" fill="#ffd23f"/>
+        <path d="M56,158 C80,172 120,172 144,158 L144,170 C120,184 80,184 56,170 Z" fill="#c0392b" stroke="${INK}" stroke-width="4"/>
+        <circle cx="100" cy="182" r="9" fill="#ffd23f" stroke="${INK}" stroke-width="3.5"/>
+      </g>`,
+
+    // Joueur de flûte : flûte et notes qui hypnotisent
+    piper: () => `
+      ${bg("bpi", "#9d6bd1", "#241046")}
+      <g fill="none" stroke="#f6d8ff" stroke-width="3" opacity=".35"><circle cx="126" cy="70" r="24"/><circle cx="126" cy="70" r="44"/><circle cx="126" cy="70" r="66"/><circle cx="126" cy="70" r="90"/></g>
+      <g filter="url(#hand)">
+        <path d="M8,200 C10,150 40,132 72,132 C104,132 126,156 128,200 Z" fill="#2a9d5c" stroke="${INK}" stroke-width="4"/>
+        <circle cx="70" cy="100" r="32" fill="${PAPER}" stroke="${INK}" stroke-width="4"/>
+        <path d="M30,94 C40,58 84,46 112,86 C86,82 56,82 30,94 Z" fill="#c0392b" stroke="${INK}" stroke-width="4"/>
+        <path d="M44,72 C22,58 14,32 32,14 C36,34 48,48 60,60 Z" fill="#ffd23f" stroke="${INK}" stroke-width="3.5"/>
+        <path d="M72,98 q6,-4 11,0" stroke="${INK}" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <g transform="rotate(24 92 116)"><rect x="86" y="110" width="96" height="13" rx="6" fill="#e9c46a" stroke="${INK}" stroke-width="4"/><circle cx="116" cy="116" r="2.6" fill="${INK}"/><circle cx="130" cy="116" r="2.6" fill="${INK}"/><circle cx="144" cy="116" r="2.6" fill="${INK}"/><circle cx="158" cy="116" r="2.6" fill="${INK}"/></g>
+        <circle cx="108" cy="132" r="9" fill="${PAPER}" stroke="${INK}" stroke-width="3.5"/><circle cx="140" cy="146" r="9" fill="${PAPER}" stroke="${INK}" stroke-width="3.5"/>
+      </g>
+      <g fill="#ffd23f" stroke="${INK}" stroke-width="2.5"><path d="M128,78 L128,40 L156,32 L156,70 A8,6 0 1 1 150,64 L150,44 L134,49 L134,84 A8,6 0 1 1 128,78 Z"/><path d="M172,112 L172,84 L186,92 L180,96 L178,94 L178,118 A7,5 0 1 1 172,112 Z"/></g>`,
+
+    // Ange : ailes ouvertes et auréole
+    angel: () => `
+      ${bg("ban", "#ffe9b0", "#6f8fc4")}
+      ${rays(100, 78, 18, 0, 170, "#ffffff", 0.3)}
+      <g filter="url(#hand)">
+        <path d="M94,108 C62,60 26,48 8,56 C10,78 18,88 26,92 C22,104 30,114 40,114 C38,128 50,138 60,134 C66,146 84,148 94,140 Z" fill="#fffaf0" stroke="${INK}" stroke-width="4"/>
+        <path d="M106,108 C138,60 174,48 192,56 C190,78 182,88 174,92 C178,104 170,114 160,114 C162,128 150,138 140,134 C134,146 116,148 106,140 Z" fill="#fffaf0" stroke="${INK}" stroke-width="4"/>
+        <path d="M26,92 C44,92 60,100 72,112 M40,114 C54,112 66,118 76,126 M174,92 C156,92 140,100 128,112 M160,114 C146,112 134,118 124,126" fill="none" stroke="${INK}" stroke-width="2.5"/>
+        <path d="M66,196 C68,140 82,118 100,118 C118,118 132,140 134,196 Z" fill="#8ecae6" stroke="${INK}" stroke-width="4"/>
+        <circle cx="100" cy="88" r="27" fill="${PAPER}" stroke="${INK}" stroke-width="4"/>
+        <path d="M72,88 C70,58 130,58 128,88 C120,76 108,74 100,80 C92,74 80,76 72,88 Z" fill="#d9922e" stroke="${INK}" stroke-width="3"/>
+        <path d="M86,92 q5,5 10,0 M104,92 q5,5 10,0" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M93,103 q7,5 14,0" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M100,136 C92,128 84,138 100,150 C116,138 108,128 100,136 Z" fill="#c0392b" stroke="${INK}" stroke-width="2.5"/>
+      </g>
+      <ellipse cx="100" cy="46" rx="30" ry="9" fill="none" stroke="#ffd23f" stroke-width="6" filter="url(#glow)"/>`,
+
     // Chasseur : cible et fusil
     hunter: () => `
       ${bg("bh", "#8ab17d", "#22381c")}
@@ -281,6 +377,14 @@
     return cache[role];
   }
 
+  // Carte d'un rôle créé par l'hôte : son emoji dans un cadre rayonnant.
+  // Les deux valeurs viennent du réseau : elles sont filtrées ici aussi.
+  function emojiCard(emoji, color) {
+    const e = String(emoji || "🎭").replace(/[<>&"']/g, "").slice(0, 8), c = /^#[0-9a-f]{6}$/i.test(color) ? color : "#8a6d3b", k = "e" + e + c;
+    if (!cache[k]) cache[k] = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg(`${bg("bcu", c, "#17121f")}${rays(100, 100, 16, 0, 160, PAPER, 0.16)}<circle cx="100" cy="100" r="58" fill="${PAPER}" stroke="${INK}" stroke-width="6" filter="url(#hand)"/><text x="100" y="124" font-size="68" text-anchor="middle">${e}</text>`));
+    return cache[k];
+  }
+
   const META = {
     wolf: { emoji: "🐺", color: "#c0392b", team: "wolves" },
     lonewolf: { emoji: "🌑", color: "#3b3f8f", team: "solo" },
@@ -294,10 +398,17 @@
     elder: { emoji: "🧓", color: "#a0703f", team: "village" },
     idiot: { emoji: "🃏", color: "#ef476f", team: "village" },
     raven: { emoji: "🪶", color: "#e39b3b", team: "village" },
-    fox: { emoji: "🦊", color: "#2d8a5e", team: "village" }
+    fox: { emoji: "🦊", color: "#2d8a5e", team: "village" },
+    sister: { emoji: "👭", color: "#b5507a", team: "village" },
+    brother: { emoji: "👬", color: "#3d8a99", team: "village" },
+    wildchild: { emoji: "🌿", color: "#5f8f2f", team: "village" },
+    bear: { emoji: "🐻", color: "#9a5b2c", team: "village" },
+    piper: { emoji: "🎶", color: "#8a56c2", team: "solo" },
+    angel: { emoji: "👼", color: "#6f8fc4", team: "solo" }
   };
 
   window.LG = window.LG || {};
   window.LG.art = uri;
+  window.LG.artEmoji = emojiCard;
   window.LG.META = META;
 })();

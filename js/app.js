@@ -1295,7 +1295,7 @@
     const d = Math.floor(left / 864e5), h = Math.floor(left / 36e5) % 24, m = Math.floor(left / 6e4) % 60;
     return `<div class="panel soiree" data-k="soiree"><h2>🎉 ${esc(e.title || t("soir.title"))}</h2>
       ${e.at ? `<p>📅 ${esc(new Date(e.at).toLocaleString(I.locale(), { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }))}</p>` : ""}
-      ${left > 0 ? `<p class="soir-count">⏳ ${esc(t("soir.in", { t: (d ? d + " j " : "") + String(h).padStart(2, "0") + " h " + String(m).padStart(2, "0") }))}</p>` : `<p class="soir-count">🌕 ${esc(t("soir.now"))}</p>`}
+      ${left > 0 ? `<p class="soir-count">⏳ ${esc(t("soir.in", { t: (d ? d + ({ fr: " j ", it: " g ", de: " T " }[I.lang()] || " d ") : "") + String(h).padStart(2, "0") + " h " + String(m).padStart(2, "0") }))}</p>` : `<p class="soir-count">🌕 ${esc(t("soir.now"))}</p>`}
       ${e.wait === "join" ? `<div class="ready-wait"><div class="dots"><i></i><i></i><i></i></div>${esc(t("soir.waiting"))}</div>` : `<button class="btn btn-big btn-gold" data-a="soir-join">🚪 ${esc(t("soir.join"))}</button>`}
       <a class="btn" href="${SOIREE_URL}" target="_blank" rel="noopener">✍️ ${esc(t("soir.signup"))}</a>
       ${e.wait === "open" ? `<p class="hint">${esc(t("soir.auto"))}</p>` : `<button class="btn btn-sm" data-a="soir-open">👑 ${esc(t(left > 0 ? "soir.openLater" : "soir.open"))}</button>`}</div>`;
