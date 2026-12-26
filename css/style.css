@@ -745,3 +745,7 @@ body[data-story="boat"] .houses, body[data-story="boat"] .windows, body[data-sto
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 .script > .btn-sm { margin-top: 10px; }
+/* Le narrateur doit pouvoir lire : écran seulement un peu assombri */
+body.dim.is-narr::after { background: rgba(0, 0, 0, .15); }
+.local .end .tile.dis { opacity: 1; }
+.end .t-job { top: 4px; bottom: auto; }
