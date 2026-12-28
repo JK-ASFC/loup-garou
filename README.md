@@ -33,6 +33,7 @@ Partie courte · âge des joueurs et histoire (village, colo, château, bateau, 
 Les histoires complètes existent en français et en anglais ; les autres langues gardent la narration du village.
 
 ### Écran commun et impression
+- **Un PC présente et raconte** : « Présenter sur ce PC » crée la partie sur l'ordinateur, qui ne joue pas. Il affiche le code, la table et les votes, enchaîne les étapes et raconte avec la voix automatique ; tout le monde joue sur son téléphone. Garder la page ouverte. Le même choix existe dans la salle d'attente (« Cet appareil présente et raconte »).
 - **Écran de télé** : `?tv=CODE` montre le village sans aucun secret, avec le son si on le souhaite.
 - **Imprimer** : cartes à découper, aide des rôles et feuille du narrateur.
 

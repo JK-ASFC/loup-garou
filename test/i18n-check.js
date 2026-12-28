@@ -24,7 +24,7 @@ all("event.", LG.EVENTS); all("event.", LG.EVENTS, ".d");
 ["angel","piper"].forEach((k) => all("", ["goal." + k, "end." + k, "n.win." + k]));
 all("meet.", ["sister","brother","charmed"]); all("best.", ["liar","vote","save","eye"]); all("signal.", ["light","sound","none"]);
 all("err.", ["max","sister","brother","split"]); all("sys.", ["swap","gone","newhost"]); all("guide.", [1,2,3,4,5]);
-all("v.", ["sleep","wake","calm","discuss","vote"]); all("step.", ["charmed","defense"]); all("tip.", ["custom"]);
+all("opt.", ["show","show.d","voice.screen"]); all("v.", ["sleep","wake","calm","discuss","vote"]); all("step.", ["charmed","defense"]); all("tip.", ["custom"]);
 ["village","wolves","solo"].forEach((x) => { used.add("team." + x); used.add("goal." + x); });
 ["cupid","lovers","guard","seer","fox","wolves","lonewolf","witch","raven"].forEach((x) => { used.add("n.call." + x); used.add("n.end." + x); });
 ["wolves","poison","lone","vote","hunter","love","dead"].forEach((x) => { used.add("cause." + x); used.add("n.death." + x); });

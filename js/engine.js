@@ -95,6 +95,7 @@
       silent: false,       // aucun son de téléphone la nuit
       sameNight: false,    // même écran de nuit pour tous
       decoy: false,        // fausse action pour ceux qui n'ont rien à faire
+      show: false,         // l'appareil de l'hôte présente et raconte, sans jouer
       tvSound: false,      // voix et ambiance sur l'écran commun seulement
       custom: {},          // rôles créés par l'hôte
       texts: {}            // textes de narration personnels
@@ -329,7 +330,14 @@
     if ("narrator" in patch) {
       const id = patch.narrator;
       st.narrator = id && this.player(id) ? id : null;
+      st.show = false;
       if (st.narrator) st.voice = "off"; else if (st.voice === "off") st.voice = "host";
+    }
+    // Présentation : l'hôte ne joue pas, les étapes s'enchaînent seules et la voix sort de son écran
+    if ("show" in patch) {
+      st.show = !!patch.show;
+      st.narrator = st.show ? this.S.hostId : null;
+      st.manual = !st.show; st.voice = "host"; st.tvSound = st.show;
     }
     if ("manual" in patch) st.manual = !!patch.manual;
     if ("voice" in patch && ["host", "all", "off"].includes(patch.voice)) st.voice = patch.voice;
@@ -349,7 +357,7 @@
     if (!p) return;
     S.players = S.players.filter((x) => x.id !== id);
     S.kicked.push(id);
-    if (S.settings.narrator === id) S.settings.narrator = null;
+    if (S.settings.narrator === id) { S.settings.narrator = null; if (S.settings.show) S.settings.show = S.settings.tvSound = false; }
     this.sysChat("kick", { n: p.name });
     this.syncAutoRoles();
     this.bump();
@@ -503,6 +511,14 @@
   // durée (ms) ou null = attend le narrateur / une action
   P.setEnds = function (ms) { const st = this.S.g.step; st.ends = ms == null ? null : this.now() + ms; };
 
+  // La voix a besoin de ce temps : l'étape en cours ne se termine pas avant
+  P.holdFor = function (ms) {
+    const g = this.S.g, st = g && g.step;
+    if (!st || st.ends == null || g.paused || st.ends - this.now() >= ms) return;
+    this.setEnds(ms);
+    this.bump();
+  };
+
   P.startStep = function (t, data) {
     const S = this.S, g = S.g, st0 = S.settings;
     const step = { t, sub: "act", id: ++g.stepSeq, ends: null, data: data || {}, done: {} };
@@ -648,10 +664,11 @@
     return this.actors(st).filter((id) => !st.done[id] && !this.away(id));
   };
   P.skip = function (by) {
-    const g = this.S.g;
+    const S = this.S, g = S.g;
     if (!g || !g.step) return;
     // Un rôle n'a pas encore joué : on prévient une fois avant de passer
-    if (by && !g.step.warned && this.missing().length) {
+    // (jamais sur un écran visible par tous : cela dirait que le rôle est encore en jeu)
+    if (by && !S.settings.show && !g.step.warned && this.missing().length) {
       g.step.warned = true;
       this.toast(by, "narr.forgot", { step: g.step.t });
       this.bump();

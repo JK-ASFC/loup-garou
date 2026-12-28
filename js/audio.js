@@ -248,15 +248,21 @@
     opts = opts || {};
     try {
       if (opts.interrupt !== false) speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = opts.lang || voiceLang;
-      const v = pickVoice(u.lang); if (v) u.voice = v;
-      u.rate = 0.93; u.pitch = 0.82; u.volume = 1;
+      // Phrase par phrase : sur ordinateur, Chrome coupe les longs textes au bout d'une quinzaine de secondes
+      const lang = opts.lang || voiceLang, v = pickVoice(lang);
+      const parts = String(text).split(/(?<=[.!?…])\s+/).filter((s) => /[\p{L}\p{N}]/u.test(s)).map((s) => {
+        const w = new SpeechSynthesisUtterance(s);
+        w.lang = lang; if (v) w.voice = v;
+        w.rate = 0.93; w.pitch = 0.82; w.volume = 1;
+        return w;
+      });
+      if (!parts.length) return;
+      const u = parts[parts.length - 1];
       if (ctx && amb) {
         amb.gain.setTargetAtTime(prefs.ambient ? 0.2 : 0, T(), 0.2);
         u.onend = u.onerror = () => amb.gain.setTargetAtTime(prefs.ambient ? 0.55 : 0, T(), 0.6);
       }
-      speechSynthesis.speak(u);
+      parts.forEach((w) => speechSynthesis.speak(w));
     } catch (e) { /* ignore */ }
   }
   if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => {};
