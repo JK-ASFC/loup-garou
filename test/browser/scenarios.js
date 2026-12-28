@@ -183,3 +183,63 @@ exports.soiree = async () => {
   await until(() => has(org, ".code-tiles"), "la partie s'ouvre à l'heure", 25000);
   await until(async () => (await org.locator(".plist .pl").count()) === 2, "l'invité est entré tout seul", 25000);
 };
+
+// Un PC crée la partie, présente et raconte ; tout le monde joue sur son téléphone
+exports.presentation = async () => {
+  const pc = await phone("PC", { viewport: { width: 1366, height: 768 } });
+  await pc.context().addInitScript(() => { window.__said = []; const S = window.speechSynthesis; if (S) S.speak = (u) => { window.__said.push(u.text); setTimeout(() => u.onend && u.onend(), 20); }; });
+  await pc.goto(B.base());
+  await shot(pc, "pc-accueil");
+  await click(pc, '[data-a="create-show"]');
+  await until(() => has(pc, ".tv-join"), "le PC affiche le code");
+  const code = (await pc.locator(".tb-code").innerText()).trim(), l = [];
+  for (let i = 1; i <= 5; i++) {
+    const p = await phone("J" + i);
+    await p.context().addInitScript(() => { window.__said = []; const S = window.speechSynthesis; if (S) S.speak = (u) => window.__said.push(u.text); });
+    await p.goto(B.base() + "?c=" + code); await p.fill("#nameIn", "J" + i); await click(p, '[data-a="join"]'); l.push(p);
+  }
+  await until(async () => (await pc.locator(".tv .pl").count()) === 5, "5 joueurs, le PC ne compte pas");
+  await short(pc);
+  await shot(pc, "pc-salle"); await shot(l[0], "pc-salle-telephone");
+  await start(pc);
+  const leak = [], seen = {};
+  const fin = await playUntil(l, async () => {
+    const f = await phase(pc);
+    const s = await pc.evaluate(() => ({ role: document.querySelectorAll("#view .tile:not(.dead) .t-role").length, ghost: !!document.querySelector("#view .journal, #view .narr, .chat") }));
+    if (f !== "end" && (s.role || s.ghost)) leak.push(f);
+    if (!seen[f]) { seen[f] = 1; await shot(pc, "pc-" + f); }
+    return f === "end";
+  }, 300000);
+  ok(fin, "la partie s'enchaîne toute seule jusqu'au bout");
+  ok(!leak.length, "aucun rôle caché montré sur le PC");
+  await shot(pc, "pc-fin");
+  const said = await pc.evaluate(() => window.__said.filter((s) => s.trim()));
+  ok(said.length > 8, `le PC a raconté (${said.length} phrases)`);
+  for (const p of l) if ((await p.evaluate(() => window.__said.filter((s) => s.trim()).length))) throw new Error("un téléphone a parlé aussi");
+  ok(true, "les téléphones se taisent");
+  await click(pc, '[data-a="again"]');
+  await until(async () => (await phase(l[1])) !== "end", "revanche lancée depuis le PC");
+};
+
+// Le PC qui présente se ferme : un téléphone reprend la partie et la narration
+exports.pcferme = async () => {
+  const pc = await phone("PC", { viewport: { width: 1366, height: 768 } });
+  await pc.goto(B.base());
+  await click(pc, '[data-a="create-show"]');
+  await until(() => has(pc, ".tv-join"), "le PC affiche le code");
+  const code = (await pc.locator(".tb-code").innerText()).trim(), l = [];
+  for (let i = 1; i <= 4; i++) {
+    const p = await phone("J" + i);
+    await p.context().addInitScript(() => { window.__said = []; const S = window.speechSynthesis; if (S) S.speak = (u) => window.__said.push(u.text); });
+    await p.goto(B.base() + "?c=" + code); await p.fill("#nameIn", "J" + i); await click(p, '[data-a="join"]'); l.push(p);
+  }
+  await until(async () => (await pc.locator(".tv .pl").count()) === 4, "4 joueurs");
+  await short(pc); await start(pc);
+  await playUntil(l, async () => (await phase(l[1])) === "night", 30000);
+  await wait(2500);
+  await pc.context().close();
+  let h = null;
+  await until(async () => { for (const p of l) if (await has(p, '[data-a="hostmenu"]')) { h = p; return true; } }, "un téléphone reprend la partie", 60000);
+  await playUntil(l, async () => (await h.evaluate(() => window.__said.filter((s) => s.trim()).length)) > 0, 60000);
+  ok((await h.evaluate(() => window.__said.filter((s) => s.trim()).length)) > 0, "ce téléphone raconte à la place du PC");
+};

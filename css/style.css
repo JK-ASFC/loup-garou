@@ -750,3 +750,10 @@ body[data-story="boat"] .houses, body[data-story="boat"] .windows, body[data-sto
 body.dim.is-narr::after { background: rgba(0, 0, 0, .15); }
 .local .end .tile.dis { opacity: 1; }
 .end .t-job { top: 4px; bottom: auto; }
+/* ---------- PC qui présente et raconte ---------- */
+.show-btn { display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 60px; padding: 10px 14px; border-color: var(--gold); }
+.show-btn small { font-weight: 400; line-height: 1.35; }
+.show-set { width: 100%; max-width: 820px; margin: 2vh auto 0; }
+.show-set > .btn-big { margin-bottom: 10px; }
+.show-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 10px 0; opacity: .85; }
+@media (max-width: 599px) { .show-btn { display: none; } }

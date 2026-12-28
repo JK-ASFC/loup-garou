@@ -90,6 +90,9 @@
   const pname = (id) => { const p = player(id); return p ? p.name : "?"; };
   const isHost = () => ui.pub && ui.pub.hostId === me.id;
   const isNarr = () => ui.pub && ui.pub.settings.narrator === me.id;
+  // Écran de présentation : cet appareil montre la partie à tous et raconte, sans jouer
+  const isShow = () => !!(isNarr() && ui.pub.settings.show);
+  const onScreen = () => ui.tv || isShow();
   const inGame = () => { const g = G(); return !!(g && g.seat.includes(me.id)); };
   const alive = (id) => { const g = G(); return !!(g && g.alive[id]); };
   // Rôles du jeu ou créés par l'hôte (c1 à c4)
@@ -176,6 +179,7 @@
     return "";
   }
 
+  const showLost = (p) => { const n = p.settings.show && player(p.settings.narrator); return !!(p.settings.show && !(n && n.on)); };
   function onCue(c, fresh) {
     if (!c || c.id === ui.lastCue) return;
     ui.lastCue = c.id;
@@ -184,7 +188,8 @@
     if (!fresh) return; // ancien événement (connexion en cours de partie)
     const p = pub();
     const v = p.settings.voice;
-    const speak = p.settings.tvSound ? ui.tv && v !== "off" : !ui.tv && !isNarr() && (v === "all" || (v === "host" && isHost()));
+    // l'écran de présentation a disparu : le téléphone hôte raconte à sa place
+    const speak = p.settings.tvSound && !showLost(p) ? onScreen() && v !== "off" : !ui.tv && !isNarr() && (v === "all" || (v === "host" && isHost()));
     const gentle = p.settings.age === "kids"; // petits : pas de bruit de mort ni de hurlement
     switch (c.k) {
       case "deal": A.play("magic"); break;
@@ -196,10 +201,12 @@
       case "mayor": A.play("drum"); break;
       case "elected": case "newMayor": A.play("reveal"); break;
       case "verdict": A.play("gavel"); { const g = G(); if (g && g.step && g.step.res && g.step.res.deaths && g.step.res.deaths.length && !gentle) A.play("death", 0.9); } A.setAmbient("day"); break;
-      case "win": { const g = G(); A.play(g && g.winners && g.winners.includes(me.id) ? "win" : "lose"); A.setAmbient("lobby"); break; }
+      case "win": { const g = G(); A.play(onScreen() || (g && g.winners && g.winners.includes(me.id)) ? "win" : "lose"); A.setAmbient("lobby"); break; }
     }
     if (c.vib) A.vibrate(c.k === "sleep" ? "sleep" : c.k === "wake" ? "wake" : c.k === "deal" ? "tap" : "tap");
     if (speak && text) A.say(text);
+    // la voix finit sa phrase avant l'étape suivante (même durée que le rôle soit en jeu ou non)
+    if (text && v !== "off" && isHost() && ui.sess.host) ui.sess.host.holdFor(Math.min(25000, 1200 + text.length * 72));
   }
 
   /* ---------- Réception de l'état ---------- */
@@ -209,7 +216,7 @@
     ui.pub = p; ui.priv = pv || {};
     I.soft(!!p.settings.soft);
     // Silence des téléphones : la nuit (réglage), ou toute la partie si l'écran commun fait le son
-    const quiet = !ui.tv && ((p.settings.silent && p.phase === "night") || (p.settings.tvSound && p.phase !== "lobby"));
+    const quiet = !onScreen() && ((p.settings.silent && p.phase === "night") || (p.settings.tvSound && !(showLost(p) && isHost()) && p.phase !== "lobby"));
     A.hush(quiet, quiet && p.settings.silent && p.phase === "night" && (!!p.settings.narrator || p.settings.voice !== "off"));
     A.night(p.phase === "night");
     if (ui.screen !== "game" && ui.screen !== "lobby") ui.screen = p.phase === "lobby" ? "lobby" : "game";
@@ -273,13 +280,14 @@
     } else if (ui.screen === "home") phase = "home";
     document.body.dataset.phase = phase;
     document.body.classList.toggle("is-dead", !!(g && inGame() && !alive(me.id) && p.phase !== "end"));
-    document.body.classList.toggle("is-narr", !!isNarr());
-    document.body.classList.toggle("is-tv", ui.tv);
-    document.body.classList.toggle("dim", A.prefs().dark && phase === "night" && !ui.tv && !lp);
+    document.body.classList.toggle("is-narr", !!isNarr() && !isShow());
+    document.body.classList.toggle("is-tv", onScreen());
+    document.body.classList.toggle("dim", A.prefs().dark && phase === "night" && !onScreen() && !lp);
     document.body.classList.toggle("same", !!(p && p.settings.sameNight));
     document.body.dataset.story = (lp || p || { settings: { story: "classic" } }).settings.story;
     const view = $("#view");
     if (ui.tv) patch(view, V.tv());
+    else if (p && isShow() && ui.screen !== "home" && ui.screen !== "local") patch(view, V.tv() + showPanel(p));
     else if (ui.screen === "local") patch(view, window.LGLocal.view());
     else if (ui.screen === "home") patch(view, viewHome());
     else if (ui.screen === "lobby") patch(view, viewLobby());
@@ -327,6 +335,7 @@
       </div>
       <div class="panel actions">
         <button class="btn btn-big btn-fire" data-a="create">🔥 ${esc(t("home.create"))}</button>
+        <button class="btn show-btn" data-a="create-show"><b>🖥️ ${esc(t("home.show"))}</b><small>${esc(t("home.show.d"))}</small></button>
         <div class="or"><span>${esc(t("home.or"))}</span></div>
         <div class="join-row">
           <input id="codeIn" class="code-in" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="${esc(t("home.codePh"))}" value="${esc(code)}">
@@ -388,11 +397,11 @@
         <div class="compo">${roles.map((r) => `<button class="chip-role" data-a="roleinfo" data-v="${r}" style="--rc:${meta(r).color}"><img src="${art(r)}" alt=""><span>${esc(roleName(r))}</span>${st.roles[r] > 1 ? `<b>×${st.roles[r]}</b>` : ""}</button>`).join("")}</div>
         <div class="balance"><span class="b-w" style="flex:${wolves || 0.01}">🐺 ${wolves}</span><span class="b-v" style="flex:${Math.max(total - wolves, 0.01)}">🏡 ${total - wolves}</span></div>
         <div class="opts-sum">
-          ${st.narrator ? `<span>🎙️ ${esc(t("lobby.narratorIs", { name: pname(st.narrator) }))}</span>` : `<span>🤖 ${esc(t("lobby.autoNarr"))}</span>`}
+          ${st.show ? `<span>🖥️ ${esc(t("show.on", { name: pname(st.narrator) }))}</span>` : st.narrator ? `<span>🎙️ ${esc(t("lobby.narratorIs", { name: pname(st.narrator) }))}</span>` : `<span>🤖 ${esc(t("lobby.autoNarr"))}</span>`}
           <span>${st.reveal ? "👁️ " + esc(t("opt.revealOn")) : "🙈 " + esc(t("opt.revealOff"))}</span>
           ${st.mayor ? `<span>🎖️ ${esc(t("opt.mayorOn"))}</span>` : ""}
           ${st.story !== "classic" ? `<span>📖 ${esc(t("story." + st.story))}</span>` : ""}
-          ${["soft", "runoff", "secretVote", "turns", "events", "jobs", "sameNight", "tvSound"].filter((k) => st[k]).map((k) => `<span>✔ ${esc(t("opt." + k))}</span>`).join("")}
+          ${["soft", "runoff", "secretVote", "turns", "events", "jobs", "sameNight", "tvSound"].filter((k) => st[k] && !(k === "tvSound" && st.show)).map((k) => `<span>✔ ${esc(t("opt." + k))}</span>`).join("")}
         </div>
       </div>
 
@@ -412,7 +421,8 @@
     return `
     <div class="panel settings">
       <h2>⚙️ ${esc(t("lobby.settings"))}</h2>
-      <div class="set-row">
+      <label class="set-row"><span>🖥️ ${esc(t("opt.show"))}<small>${esc(t("opt.show.d"))}</small></span><input type="checkbox" data-a="toggle" data-k2="show" ${st.show ? "checked" : ""}></label>
+      ${st.show ? `<button class="btn btn-sm" data-a="say-test">🔊 ${esc(t("show.test"))}</button>` : `<div class="set-row">
         <span>🎙️ ${esc(t("opt.narrator"))}</span>
         <select data-a="narr">
           <option value="" ${!st.narrator ? "selected" : ""}>${esc(t("opt.narrNone"))}</option>
@@ -423,8 +433,9 @@
       ${st.narrator ? `<label class="set-row"><span>👆 ${esc(t("opt.manual"))}</span><input type="checkbox" data-a="toggle" data-k2="manual" ${st.manual ? "checked" : ""}></label>` : ""}
       <div class="set-row"><span>🗣️ ${esc(t("opt.voice"))}</span>
         <select data-a="voice">
-          ${["host", "all", "off"].map((v) => `<option value="${v}" ${st.voice === v ? "selected" : ""}>${esc(t("opt.voice." + v))}</option>`).join("")}
+          ${["host", "all", "screen", "off"].map((v) => `<option value="${v}" ${(st.voice !== "off" && st.tvSound ? "screen" : st.voice) === v ? "selected" : ""}>${esc(t("opt.voice." + v))}</option>`).join("")}
         </select></div>
+      ${st.tvSound && st.voice !== "off" ? `<p class="hint">🖥️ ${esc(t("show.how", { code: p.code }))}</p>` : ""}`}
 
       <h3>${esc(t("lobby.roles"))}
         <label class="mini-toggle"><input type="checkbox" data-a="toggle" data-k2="auto" ${st.auto ? "checked" : ""}> ${esc(t("opt.auto"))}</label></h3>
@@ -451,6 +462,21 @@
       <button class="btn btn-big btn-fire start" data-a="start" ${ok ? "" : "disabled"}>🌕 ${esc(t("lobby.start"))}</button>
       ${!ok ? `<p class="hint bad">${esc(total !== nPlaying ? t("err.count", { r: total, p: nPlaying }) : nPlaying < LG.MIN_PLAYERS ? t("err.min", { n: LG.MIN_PLAYERS }) : t("err.nowolf"))}</p>` : ""}
     </div>`;
+  }
+
+  // Sous l'écran de présentation : réglages dans la salle, commandes pendant la partie
+  function showPanel(p) {
+    const mute = navigator.userActivation && !navigator.userActivation.hasBeenActive ? `<button class="btn btn-gold btn-big" data-a="say-test">🔊 ${esc(t("show.wake"))}</button>` : "";
+    const full = document.fullscreenEnabled ? `<button class="btn" data-a="full">⛶ ${esc(t("show.full"))}</button>` : "";
+    if (p.phase === "lobby") {
+      const playing = p.players.filter((x) => x.id !== p.settings.narrator).length;
+      const total = Object.values(p.settings.roles).reduce((a, b) => a + b, 0);
+      return `<div class="show-set" data-k="show-lobby">${mute}<div class="show-bar">${full}</div>${isHost() ? hostSettings(p, playing, total) : ""}</div>`;
+    }
+    const b = (a, label, more) => `<button class="btn" data-a="${a}" ${more || ""}>${label}</button>`;
+    return `<div class="show-set" data-k="show-game">${mute}${p.phase === "end" ? "" : V.awayPanel() + V.hands()}<div class="show-bar">${p.phase === "end"
+      ? `<button class="btn btn-fire" data-a="again">🎴 ${esc(t("end.same"))}</button>${isHost() ? b("restart", "⚙️ " + esc(t("end.lobby"))) : ""}`
+      : b("npause", "⏯ " + esc(t("narr.pause"))) + b("nskip", "⏭ " + esc(t("narr.next"))) + b("nadd", "+30s") + b("nundo", "↶ " + esc(t("narr.undo")), V.boss().undo ? "" : "disabled") + (isHost() ? b("abort", "✖ " + esc(t("host.abort"))) : "")}${full}</div></div>`;
   }
 
   /* ================= DISCUSSION ================= */
@@ -1157,8 +1183,9 @@
     return ui.sess;
   }
 
-  async function createGame(fixed) {
-    if (!readProfile()) return;
+  async function createGame(fixed, show) {
+    if (show) { const n = $("#nameIn"); me.name = (n && n.value.trim().slice(0, 18)) || me.name || t("show.name"); }
+    else if (!readProfile()) return;
     if (!window.LGNet.configured) return toast(t("err.config"));
     if (!window.LGNet.hasCrypto) return toast(t("err.crypto"));
     A.unlock();
@@ -1166,6 +1193,7 @@
     const s = newSession();
     try {
       const code = await s.createGame(fixed);
+      if (show) { s.act({ t: "settings", patch: { show: true } }); keepAwake(true); }
       history.replaceState(null, "", urlFor(code));
       ui.screen = "lobby";
       render();
@@ -1443,6 +1471,9 @@
       }
       case "tv": openTv(($("#codeIn") || {}).value); return;
       case "tv-start": { const w = ui.tvAsk; ui.tvAsk = null; openTv(w.code, w.k); return; }
+      case "create-show": createGame(null, true); return;
+      case "say-test": A.unlock(); A.say(t("show.hello")); render(); return;
+      case "full": if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); return;
       case "tvlink": navigator.clipboard.writeText(tvUrl()).then(() => toast(t("lobby.copied")), () => toast(tvUrl())); return;
       case "print": window.LGPrint.open({ t, esc, art, meta, roleName, roleDesc, goal, LG, settings: pub() && pub().settings, custom }); return;
       case "local": ui.screen = "local"; window.LGLocal.open(ui.guests || []); break;
@@ -1470,7 +1501,7 @@
     if (!el) return;
     const a = el.dataset.a;
     if (a === "narr") act({ t: "settings", patch: { narrator: el.value || null } });
-    else if (a === "voice") act({ t: "settings", patch: { voice: el.value } });
+    else if (a === "voice") act({ t: "settings", patch: el.value === "screen" ? { voice: "host", tvSound: true } : { voice: el.value, tvSound: false } });
     else if (a === "toggle") act({ t: "settings", patch: { [el.dataset.k2]: el.checked } });
     else if (a === "setsel") {
       const k = el.dataset.k2, patch0 = { [k]: el.value };

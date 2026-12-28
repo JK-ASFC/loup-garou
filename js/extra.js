@@ -178,7 +178,7 @@
         ${fold("story", "📖 " + esc(t("adv.story")), sel(st, "age", LG.AGES.map((k) => [k, t("age." + k)]), "🎂 " + esc(t("adv.age"))) + sel(st, "story", stories.map((k) => [k, t("story." + k)]), "🏰 " + esc(t("adv.which"))) + tog(st, "soft", "🧸") + btn("texts", "✍️ " + esc(t("texts.title")), "btn-sm"))}
         ${fold("vote", "🗳️ " + esc(t("adv.vote")), ["runoff", "secretVote", "turns"].map((k) => tog(st, k, { runoff: "🔂", secretVote: "🤫", turns: "🗣️" }[k])).join(""))}
         ${fold("spice", "🎲 " + esc(t("adv.spice")), tog(st, "events", "⛈️") + tog(st, "jobs", "🥖") + tog(st, "noRepeat", "🔀"))}
-        ${fold("night", "🌙 " + esc(t("adv.night")), tog(st, "silent", "🔇") + tog(st, "sameNight", "📱") + tog(st, "decoy", "🎭") + tog(st, "tvSound", "📺"))}
+        ${fold("night", "🌙 " + esc(t("adv.night")), tog(st, "silent", "🔇") + tog(st, "sameNight", "📱") + tog(st, "decoy", "🎭"))}
         ${fold("table", "⭕ " + esc(t("adv.table")), tog(st, "circle", "⭕") + (st.circle ? seats() : ""))}
         ${fold("custom", "🎭 " + esc(t("adv.custom")), customEditor(st))}
         ${fold("split", "🏘️ " + esc(t("adv.split")), splitPanel())}`;
@@ -239,7 +239,7 @@
         const link = x.joinLink(p.code);
         return `<section class="tv" data-k="tv-lobby"><h1 class="title"><span>${esc(t("app.title1"))}</span><span class="title-b">${esc(t("app.title2"))}</span></h1>
           <div class="tv-join"><div class="qr">${window.LEONE_QR ? window.LEONE_QR.svg(link, { dark: "#14100c", light: "#f3e3c3" }) : ""}</div><div><p>${esc(t("tv.join"))}</p><div class="code-tiles">${p.code.split("").map((c) => `<span>${c}</span>`).join("")}</div></div></div>
-          <div class="plist">${p.players.map((q) => `<div class="pl ${q.on ? "" : "off"}" data-k="tp-${q.id}">${avatar(q)}<span class="pl-name">${esc(q.name)}</span></div>`).join("")}</div></section>`;
+          <div class="plist">${p.players.filter((q) => q.id !== p.settings.narrator || !p.settings.show).map((q) => `<div class="pl ${q.on ? "" : "off"}" data-k="tp-${q.id}">${avatar(q)}<span class="pl-name">${esc(q.name)}</span>${isHost() ? `<button class="pl-x" data-a="kick" data-id="${q.id}" aria-label="${esc(t("lobby.kick"))}">✕</button>` : ""}</div>`).join("")}</div></section>`;
       }
       const st = g.step || {}, night = p.phase === "night", by = {};
       if (st.votes) Object.keys(st.votes).forEach((v) => (by[st.votes[v]] = by[st.votes[v]] || []).push(v));
