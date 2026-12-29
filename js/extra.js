@@ -241,20 +241,57 @@
           <div class="tv-join"><div class="qr">${window.LEONE_QR ? window.LEONE_QR.svg(link, { dark: "#14100c", light: "#f3e3c3" }) : ""}</div><div><p>${esc(t("tv.join"))}</p><div class="code-tiles">${p.code.split("").map((c) => `<span>${c}</span>`).join("")}</div></div></div>
           <div class="plist">${p.players.filter((q) => q.id !== p.settings.narrator || !p.settings.show).map((q) => `<div class="pl ${q.on ? "" : "off"}" data-k="tp-${q.id}">${avatar(q)}<span class="pl-name">${esc(q.name)}</span>${isHost() ? `<button class="pl-x" data-a="kick" data-id="${q.id}" aria-label="${esc(t("lobby.kick"))}">✕</button>` : ""}</div>`).join("")}</div></section>`;
       }
-      const st = g.step || {}, night = p.phase === "night", by = {};
-      if (st.votes) Object.keys(st.votes).forEach((v) => (by[st.votes[v]] = by[st.votes[v]] || []).push(v));
-      const extra = st.extra || {}, w = st.w || {};
-      const big = night ? `<div class="moon-big"></div><h2>${esc(t("night.closeEyes"))}</h2>`
+      const st = g.step || {}, night = p.phase === "night", ballot = st.t === "vote" || st.t === "mayor", v = tally(st);
+      const secret = night && LG.SECRET.includes(st.t) && st.sub !== "end";
+      const big = secret ? `<div class="big-emo">📱</div><h2>${esc(t("secret.title"))}</h2><p class="tv-note">${esc(t("secret.tv"))}</p>`
+        : night ? `<div class="moon-big"></div><h2>${esc(t("night.closeEyes"))}</h2>`
+        : p.phase === "deal" ? `<div class="big-emo">🃏</div><h2>${esc(t("hud.deal"))}</h2><p class="tv-note">${esc(t("deal.waiting", { n: g.ready, total: g.seat.length }))}</p>`
         : p.phase === "end" ? `<h2 class="end-title">${esc(t("end." + g.winner))}</h2>${best()}`
         : st.t === "dawn" ? `${eventNote(st.event)}${(st.deaths || []).map(x.deathCard).join("") || `<h2>${esc(t("n.dawn.none"))}</h2>`}`
-        : st.t === "verdict" ? `${((st.res || {}).deaths || []).map(x.deathCard).join("")}${(g.voteLog || []).slice(-1).map(voteMap).join("")}`
-        : st.t === "discuss" ? talk(st)
-        : st.t === "defense" ? x.defense(st)
-        : st.t === "vote" || st.t === "mayor" ? `<div class="big-emo">${st.t === "vote" ? "⚖️" : "🎖️"}</div><h2>${esc(x.stepLabel(st))}</h2>${st.secret ? `<p>🤫 ${esc(t("vote.secret"))}</p>` : ""}` : "";
+        : st.t === "verdict" ? `${((st.res || {}).deaths || []).map(x.deathCard).join("") || x.stageDay()}${(g.voteLog || []).slice(-1).map(voteMap).join("")}`
+        : st.t === "discuss" ? `<h2>🗣️ ${esc(t("discuss.title"))}</h2>${talk(st)}${graves()}`
+        : ballot && st.sub === "act" ? board(st, v)
+        : st.t === "deal" ? "" : x.stageDay();
+      const n = g.seat.length, cols = n <= 4 ? 2 : n <= 9 ? 3 : n <= 12 ? 4 : n <= 20 ? 5 : 6;
       return `<section class="tv" data-k="tv-game">${night ? x.hud(true) : x.hud()}
         ${ui.subtitle ? `<div class="subtitle"><span>📜</span> ${esc(ui.subtitle)}</div>` : ""}
-        <div class="tv-main"><div class="tv-big">${big}</div>
-        <div class="tiles">${g.seat.map((id) => x.tile(id, { role: (g.roles || {})[id], voters: by[id], count: (by[id] || []).reduce((s, v) => s + (w[v] || 1), 0) + (st.t === "vote" ? extra[id] || 0 : 0) || "", badge: st.secret && (st.voted || []).includes(id) ? "✓" : "" })).join("")}</div></div></section>`;
+        <div class="tv-main"><div class="tv-big" data-k="tvb-${st.t}">${big}</div>
+        <div class="tv-seats" style="--cols:${cols};--rows:${Math.ceil(n / cols)}">${g.seat.map((id) => seat(id, st, v, ballot)).join("")}</div></div></section>`;
+    }
+    // Voix publiques du vote en cours, par joueur visé
+    function tally(st) {
+      const votes = st.votes || {}, by = {}, count = {}, extra = st.t === "vote" ? st.extra || {} : {}, w = st.t === "vote" ? st.w || {} : {};
+      Object.keys(votes).forEach((a) => { const b = votes[a]; (by[b] = by[b] || []).push(a); count[b] = (count[b] || 0) + (w[a] || 1); });
+      Object.keys(extra).forEach((id) => { if (!st.only || st.only.includes(id)) count[id] = Math.max(0, (count[id] || 0) + extra[id]); });
+      return { votes, by, count };
+    }
+    // Un joueur sur l'écran commun : pseudo, avatar, voix ; son rôle seulement s'il est public
+    function seat(id, st, v, ballot) {
+      const g = G(), dead = !g.alive[id], q = player(id) || {};
+      const role = (g.roles || {})[id] || (g.idiots && g.idiots[id] ? "idiot" : null), cause = (g.deadCauses || {})[id];
+      const talking = st.t === "discuss" && (st.floor || st.turn) === id, voted = (st.voted || []).includes(id), n = v.count[id] || 0;
+      const tags = [g.mayor === id ? "🎖️" : "", g.bread === id ? "🥖" : "", g.defend === id ? "📜" : "", g.smith === id ? "⚒️" : "", st.t === "discuss" && (st.ready || []).includes(id) ? "🗳️" : "", q.on === false ? "💤" : ""].join("");
+      const line = role ? `<span class="tvp-role"><img src="${art(role)}" alt="">${esc(roleName(role))}</span>`
+        : dead ? `<span class="tvp-line">${esc(t("tv.hidden"))}</span>`
+        : ballot && v.votes[id] ? `<span class="tvp-line vote">→ ${avatar(player(v.votes[id]), "av-xs")} ${esc(pname(v.votes[id]))}</span>`
+        : ballot && voted ? `<span class="tvp-line vote">✓ ${esc(t("tv.voted"))}</span>`
+        : ballot && st.sub === "act" ? `<span class="tvp-line wait">…</span>` : jobTag(id) ? `<span class="tvp-line">${jobTag(id)}</span>` : "";
+      return `<div class="tvp ${dead ? "dead" : ""} ${talking ? "talking" : ""} ${n && ballot ? "aimed" : ""} ${(g.winners || []).includes(id) ? "winner" : ""}" data-k="tvp-${id}">
+        ${avatar(player(id))}<div class="tvp-txt"><b>${esc(pname(id))}</b>${line}</div>
+        ${tags ? `<span class="tvp-tags">${tags}</span>` : ""}
+        ${ballot && n ? `<span class="t-count">${n}</span>` : dead ? `<span class="tvp-cause">${x.CAUSE_ICON[cause] || "⚰️"}</span>` : ""}</div>`;
+    }
+    // Classement des voix, du plus visé au moins visé
+    function board(st, v) {
+      const ids = Object.keys(v.count).filter((id) => v.count[id] > 0).sort((a, b) => v.count[b] - v.count[a]), max = v.count[ids[0]] || 1;
+      return `<h2>${st.t === "vote" ? "⚖️" : "🎖️"} ${esc(x.stepLabel(st))}</h2>
+        <p class="tv-note">${esc(t("vote.progress", { n: (st.voted || []).length, total: st.total || 0 }))}</p>
+        ${st.secret ? `<p class="tv-note">🤫 ${esc(t("vote.secret"))}</p>` : ids.length ? `<div class="tv-rank">${ids.slice(0, 5).map((id) => `<div class="tvr" data-k="tvr-${id}">${avatar(player(id))}<div><b>${esc(pname(id))}</b><i style="width:${Math.round((v.count[id] / max) * 100)}%"></i><small>${(v.by[id] || []).map((a) => esc(pname(a))).join(", ")}</small></div><strong>${v.count[id]}</strong></div>`).join("")}</div>` : `<div class="big-emo">🗳️</div>`}
+        ${st.t === "vote" && G().mayor && alive(G().mayor) ? `<p class="tv-note">🎖️ ${esc(pname(G().mayor))} : ${esc(t("vote.mayorX2"))}</p>` : st.t === "mayor" ? `<p class="tv-note">${esc(t("mayor.power"))}</p>` : ""}`;
+    }
+    function graves() {
+      const g = G(), l = g.seat.filter((id) => !g.alive[id]);
+      return l.length ? `<div class="tv-graves"><h3>🪦 ${esc(t("tv.out"))}</h3>${l.map((id) => `<div data-k="gr-${id}">${avatar(player(id), "av-s")} <b>${esc(pname(id))}</b> <span>${esc((g.roles || {})[id] ? roleName(g.roles[id]) : t("tv.hidden"))}</span></div>`).join("")}</div>` : `<div class="big-emo">💬</div>`;
     }
 
     return { table, voteMap, votesSheet, talk, hands, job, jobTag, ghost, eventNote, eventChip, helpSheet, guide, notesSheet, warn, awayPanel, journal, narrMini, giveSheet, advanced, order, textsSheet, best, tv, boss, btn };

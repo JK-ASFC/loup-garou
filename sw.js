@@ -4,7 +4,7 @@
    ne sert que si le réseau manque ou tarde trop.
    ============================================================= */
 "use strict";
-const CACHE = "loup-garou-v4";
+const CACHE = "loup-garou-v5";
 const FILES = ["./", "index.html", "manifest.webmanifest", "css/fonts.css", "css/style.css",
   "js/config.js", "js/i18n.js", "js/texts.js", "js/lang/es.js", "js/lang/pt.js", "js/lang/it.js", "js/lang/de.js", "js/story.js", "js/roles.js", "js/engine.js",
   "js/audio.js", "js/net.js", "js/session.js", "js/qr.js", "js/extra.js", "js/local.js", "js/print.js", "js/app.js",

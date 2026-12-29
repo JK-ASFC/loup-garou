@@ -8,10 +8,10 @@ Le jeu du Loup Garou en ligne, **sur le téléphone de chacun**, autour de la m�
 
 1. **Créer une partie** : l'hôte obtient un code de 4 lettres (à partager par lien, QR code ou à voix haute).
 2. **Salle d'attente** : chat, réactions emoji sur les messages, émojis qui s'envolent sur tous les écrans.
-3. **Réglages de l'hôte** : composition automatique selon le nombre de joueurs (ou à la main), narrateur, voix du conteur, rôles dévoilés à la mort, élection du maire, durées.
+3. **Réglages de l'hôte** : composition automatique selon le nombre de joueurs (ou à la main), narrateur, voix du conteur, rôles dévoilés à la mort, élection du maire, durées (nuit, débat, vote, élection du maire). Les joueurs lisent en dessous **les cartes de la partie**, avec leurs explications.
 4. **Distribution** : chacun retourne sa carte en secret, lit l'explication de son rôle, puis valide.
-5. **La nuit** : tout le monde ferme les yeux. Le téléphone **vibre** quand ton rôle est appelé (3 longues vibrations) ; le village qui s'endort / se réveille fait vibrer tous les téléphones.
-6. **Le jour** : annonce des morts, débat, vote sur le téléphone (votes visibles, voix double du maire).
+5. **La nuit** : tout le monde ferme les yeux. Le téléphone **vibre** quand ton rôle est appelé (3 longues vibrations) ; le village qui s'endort / se réveille fait vibrer tous les téléphones. L'iPhone ne vibre pas depuis un site : son écran s'éclaire à la place. Pour les **amoureux** (et les joueurs charmés), tout le monde regarde son téléphone en même temps : chacun a le même écran fermé et pose le doigt dessus pour lire son secret.
+6. **Le jour** : annonce des morts, débat, vote sur le téléphone (votes visibles ; la voix du maire compte une fois, et double seulement en cas d'égalité).
 
 ### Mode narrateur
 Un joueur peut être **narrateur** : il ne joue pas, voit tous les rôles et toutes les actions de la nuit en direct, a le texte à lire à voix haute, et fait avancer la partie avec le bouton **Suivant**.
@@ -33,7 +33,7 @@ Partie courte · âge des joueurs et histoire (village, colo, château, bateau, 
 Les histoires complètes existent en français et en anglais ; les autres langues gardent la narration du village.
 
 ### Écran commun et impression
-- **Un PC présente et raconte** : « Présenter sur ce PC » crée la partie sur l'ordinateur, qui ne joue pas. Il affiche le code, la table et les votes, enchaîne les étapes et raconte avec la voix automatique ; tout le monde joue sur son téléphone. Garder la page ouverte. Le même choix existe dans la salle d'attente (« Cet appareil présente et raconte »).
+- **Un PC présente et raconte** : « Présenter sur ce PC » crée la partie sur l'ordinateur, qui ne joue pas. Il affiche le code, puis les pseudos et les avatars, le rôle des joueurs éliminés ou révélés, et les votes en direct, enchaîne les étapes et raconte avec la voix automatique ; tout le monde joue sur son téléphone. Garder la page ouverte. Le même choix existe dans la salle d'attente (« Cet appareil présente et raconte »).
 - **Écran de télé** : `?tv=CODE` montre le village sans aucun secret, avec le son si on le souhaite.
 - **Imprimer** : cartes à découper, aide des rôles et feuille du narrateur.
 

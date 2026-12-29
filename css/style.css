@@ -645,7 +645,8 @@ body.dim .game .btn-gold, body.dim .game .btn-fire { box-shadow: none; }
 body.same[data-phase="night"] .act-head { background: rgba(20, 16, 30, .8); border-color: rgba(255, 255, 255, .12); }
 body.same[data-phase="night"] .act-head img { display: none; }
 body.same[data-phase="night"] .tile.packmate { border-color: rgba(255, 255, 255, .08); }
-.call-light { position: fixed; inset: 0; z-index: 950; pointer-events: none; background: radial-gradient(circle, rgba(255, 176, 86, .55), rgba(255, 140, 40, .12) 70%); animation: callLight 1.1s ease-in-out 3 both; }
+.call-light { position: fixed; inset: 0; z-index: 950; pointer-events: none; background: radial-gradient(circle, rgba(255, 200, 120, .95), rgba(255, 150, 50, .6) 80%); animation: callLight 1.1s ease-in-out 6 both; }
+.call-light.by-day { background: none; box-shadow: inset 0 0 0 10px #ffb056, inset 0 0 70px 20px rgba(255, 150, 50, .8); animation-iteration-count: 2; }
 @keyframes callLight { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
 
 /* =============================================================
@@ -757,3 +758,60 @@ body.dim.is-narr::after { background: rgba(0, 0, 0, .15); }
 .show-set > .btn-big { margin-bottom: 10px; }
 .show-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 10px 0; opacity: .85; }
 @media (max-width: 599px) { .show-btn { display: none; } }
+
+/* ---------- Secret personnel : même écran fermé pour tous ---------- */
+.secret-act { text-align: center; }
+.secret { display: grid; place-items: center; width: 100%; height: 300px; margin: 14px 0; padding: 18px; border-radius: 22px; border: 2px dashed var(--gold); background: rgba(20, 16, 24, .92); color: var(--paper); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
+.secret-in { display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: none; }
+.secret-in b { font-family: var(--title); font-size: 24px; }
+.secret-in small { font-size: 16px; line-height: 1.4; }
+.secret-in .lovers-pair { margin: 0; }
+.secret-ico { font-style: normal; font-size: 60px; }
+/* ---------- Cartes de la partie, dans la salle ---------- */
+.gcard { display: flex; gap: 12px; padding: 12px 0; text-align: start; border-top: 1px solid rgba(255, 255, 255, .1); }
+.gcard img { width: 64px; height: 64px; flex: none; border-radius: 10px; border: 2px solid var(--rc); }
+.gcard b { font-family: var(--title); font-size: 18px; }
+.gcard p { margin: 4px 0 0; font-size: 15px; line-height: 1.4; }
+/* ---------- Écran commun : joueurs et voix ---------- */
+body.is-tv .view { max-width: 1840px; }
+.tv-note { font-size: clamp(16px, 1.5vw, 26px); line-height: 1.35; }
+.tv-seats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.tvp { position: relative; display: flex; align-items: center; gap: 14px; min-width: 0; padding: 12px 14px; border-radius: 18px; border: 2px solid rgba(255, 255, 255, .12); background: rgba(20, 16, 30, .82); }
+.tvp-txt { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.tvp b { font-size: 20px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tvp-line, .tvp-role { display: flex; align-items: center; gap: 6px; font-size: 16px; min-width: 0; color: var(--paper); }
+.tvp-line.vote { color: var(--gold2); font-weight: 700; }
+.tvp-role img { width: 34px; height: 34px; border-radius: 7px; border: 2px solid var(--gold); }
+.tvp-tags { position: absolute; top: -12px; left: 8px; font-size: 22px; }
+.tvp-cause { position: absolute; top: -10px; right: 6px; font-size: 22px; }
+.tvp .t-count { top: -12px; right: -8px; min-width: 38px; height: 38px; border-radius: 19px; font-size: 21px; }
+.tvp.dead { background: rgba(10, 8, 14, .82); border-style: dashed; }
+.tvp.dead .av { filter: grayscale(1); opacity: .55; }
+.tvp.dead b { text-decoration: line-through; opacity: .7; }
+.tvp.aimed { border-color: var(--blood); }
+.tvp.talking, .tvp.winner { border-color: var(--gold2); box-shadow: 0 0 24px rgba(255, 210, 63, .45); }
+.tv-rank { display: flex; flex-direction: column; gap: 10px; margin: 14px 0; text-align: start; }
+.tvr { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px; padding: 10px 16px 10px 12px; border-radius: 16px; background: rgba(20, 16, 30, .82); }
+.tvr > div { min-width: 0; }
+.tvr b { font-size: 21px; }
+.tvr i { display: block; height: 8px; margin: 5px 0; border-radius: 4px; background: var(--blood); transition: width .4s; }
+.tvr small { font-size: 16px; }
+.tvr strong { font-family: var(--title); font-size: 36px; }
+.tv-graves { margin-top: 18px; padding: 14px 18px; border-radius: 18px; text-align: start; background: rgba(20, 16, 30, .82); font-size: 19px; }
+.tv-graves h3 { margin: 0 0 8px; }
+.tv-graves > div { display: flex; align-items: center; gap: 10px; padding: 5px 0; }
+.tv-graves span:last-child { margin-inline-start: auto; }
+.tv .vmap svg { max-height: 30vh; }
+.tv .vmap .vlist { font-size: 18px; }
+.tv .tv-main > .tv-big { padding: 18px; border-radius: 22px; background: rgba(16, 13, 24, .72); }
+.tv .tv-big h2 { margin: 4px 0 8px; }
+.tv .tv-big .tvr, .tv .tv-graves { background: rgba(255, 255, 255, .07); }
+.tv .death { padding: 16px; margin-bottom: 14px; }
+.tv .death-txt b { font-size: 30px; } .tv .death-txt span { font-size: 19px; } .tv .death-role { font-size: 17px; } .tv .death-role img { width: 92px; height: 92px; }
+.cards-fold { padding: 4px 16px; border-radius: 18px; background: rgba(20, 16, 30, .82); }
+@media (min-width: 900px) {
+  .tv-seats { grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 20px 16px; }
+  .tvp { min-height: clamp(72px, calc(56vh / var(--rows) - 20px), 190px); }
+  .tvp > .av { width: clamp(46px, 4.4vw, 84px); height: clamp(46px, 4.4vw, 84px); font-size: clamp(25px, 2.4vw, 46px); }
+}
+@media (min-width: 1600px) { .tvp b { font-size: 27px; } .tvp-line, .tvp-role { font-size: 21px; } .tvp-role img { width: 46px; height: 46px; } .tvr b { font-size: 27px; } .tvr small { font-size: 20px; } }
