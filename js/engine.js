@@ -45,6 +45,8 @@
   const NIGHT_STEPS = new Set(NIGHT_ORDER);
   const isWolf = (r) => r === "wolf" || r === "lonewolf";
   const MEET = ["lovers", "sister", "brother", "charmed"]; // étapes où l'on se reconnaît, sans rien choisir
+  // Secret personnel : tout le monde regarde son téléphone, sinon les joueurs concernés ne sauraient pas qu'on les appelle
+  const SECRET = ["lovers", "charmed"];
   const MAX_PLAYERS = 30;   // par village
   const MAX_LOBBY = 90;     // salle d'attente (à répartir en plusieurs villages)
   const AWAY_MS = 45000;    // absence au bout de laquelle le jeu agit à la place du joueur
@@ -81,6 +83,7 @@
       nightSec: 40,        // temps d'action d'un rôle la nuit
       discussSec: 180,     // débat du jour
       voteSec: 60,         // vote
+      mayorSec: 180,       // élection du maire (débat et vote)
       fast: false,         // enchaînements plus rapides (mode court)
       runoff: false,       // égalité : défense des accusés puis second tour
       secretVote: false,   // votes cachés
@@ -347,6 +350,7 @@
     if ("nightSec" in patch) st.nightSec = clampInt(patch.nightSec, 15, 180, 40);
     if ("discussSec" in patch) st.discussSec = clampInt(patch.discussSec, 30, 900, 180);
     if ("voteSec" in patch) st.voteSec = clampInt(patch.voteSec, 20, 300, 60);
+    if ("mayorSec" in patch) st.mayorSec = clampInt(patch.mayorSec, 30, 900, 180);
     this.syncAutoRoles();
     this.bump();
   };
@@ -453,7 +457,7 @@
     switch (t) {
       case "deal": return g.seat.slice();
       case "cupid": return this.aliveWith("cupid");
-      case "lovers": return (g.lovers || []).filter((id) => g.alive[id]);
+      case "lovers": case "charmed": return this.alive();
       case "guard": return this.aliveWith("guard");
       case "seer": return this.aliveWith("seer");
       case "fox": return g.foxPower ? this.aliveWith("fox") : [];
@@ -463,7 +467,6 @@
       case "raven": case "sister": case "brother": case "wildchild": return this.aliveWith(t);
       case "c1": case "c2": case "c3": case "c4": return this.aliveWith(t).filter((id) => this.custom(t).night !== "strike" || !g.strikeUsed[id]);
       case "piper": return this.aliveWith("piper");
-      case "charmed": return this.alive().filter((id) => g.charmed[id]);
       case "defense": return [];
       case "hunter": case "successor": return step.data.pid ? [step.data.pid] : [];
       case "tiebreak": return g.mayor && g.alive[g.mayor] ? [g.mayor] : [];
@@ -570,8 +573,10 @@
           break;
         case "mayor":
           step.data.votes = {};
+          step.actAt = this.now();
           this.cue("mayor");
-          this.setEnds(S.settings.voteSec * 1000);
+          this.buzz(this.actors(step), "vote");
+          this.setEnds((S.settings.mayorSec || 180) * 1000); // partie commencée avant ce réglage : 180
           break;
         case "discuss":
           step.data.ready = {};
@@ -626,6 +631,7 @@
       step.sub = "act";
       const acts = step.t === "fake" ? [] : this.actors(step);
       if (step.t === "fake") this.setEnds(step.data.fakeMs);
+      else if (SECRET.includes(step.t)) this.setEnds(30000);
       else if (MEET.includes(step.t)) this.setEnds(7000);
       else if (!acts.length) this.setEnds(5000 + Math.floor(this.rand() * 4000));
       else this.setEnds(S.settings.nightSec * 1000);
@@ -659,7 +665,7 @@
   // Joueurs présents dont on attend encore un choix à cette étape
   P.missing = function () {
     const st = this.S.g.step;
-    if (!st || st.sub !== "act" || MEET.includes(st.t) || ["fake", "deal", "discuss", "defense"].includes(st.t)) return [];
+    if (!st || st.sub !== "act" || (MEET.includes(st.t) && !SECRET.includes(st.t)) || ["fake", "deal", "discuss", "defense"].includes(st.t)) return [];
     if (this.custom(st.t) && this.custom(st.t).night === "none") return [];
     return this.actors(st).filter((id) => !st.done[id] && !this.away(id));
   };
@@ -815,14 +821,14 @@
         if (n.length) { n.forEach((id) => (g.ready[id] = true)); this.bump(); this.flow(); return true; }
       } else if (step.sub === "act") {
         if (now - (step.actAt || 0) > 4000) this.actors(step).filter((id) => !step.done[id] && this.away(id) && !MEET.includes(step.t)).forEach((id) => { if (g.step === step && step.sub === "act") this.autopilot(id); });
-        if (["vote", "mayor", "wolves"].includes(step.t)) this.checkDone();
+        if (["vote", "mayor", "wolves"].concat(SECRET).includes(step.t)) this.checkDone();
         if (step.t === "discuss" && this.enoughReady()) { this.advanceSub(); return true; }
       }
     }
     // Tour de parole
     if (step.t === "discuss" && step.data.turns && step.data.turnEnds && now >= step.data.turnEnds) this.nextTurn();
     // Rappel aux retardataires
-    if (step.sub === "act" && step.actAt && !step.reminded && now - step.actAt > 15000 && ["cupid", "guard", "seer", "fox", "wolves", "lonewolf", "witch", "raven", "wildchild", "piper", "vote", "mayor", "hunter", "successor", "tiebreak"].includes(step.t)) {
+    if (step.sub === "act" && step.actAt && !step.reminded && now - step.actAt > 15000 && ["cupid", "guard", "seer", "fox", "wolves", "lonewolf", "witch", "raven", "wildchild", "piper", "lovers", "charmed", "vote", "mayor", "hunter", "successor", "tiebreak"].includes(step.t)) {
       step.reminded = true;
       this.buzz(this.actors(step).filter((id) => !step.done[id]), "remind");
       this.bump();
@@ -967,6 +973,11 @@
       this.bump();
       if (g.seat.every((id) => g.ready[id])) this.flow();
       return;
+    }
+    if (SECRET.includes(step.t) && step.sub === "act" && g.alive[pid] && !step.done[pid]) {
+      step.done[pid] = true;
+      this.bump();
+      return this.checkDone();
     }
     if (step.t === "discuss" && step.sub === "act" && this.voters().includes(pid)) {
       step.data.ready[pid] = !step.data.ready[pid];
@@ -1328,6 +1339,9 @@
         if (!tl.top.length) return this.verdict({ none: true, count: tl.count });
         if (tl.top.length === 1) return this.verdict({ id: tl.top[0], count: tl.count });
         if (g.mayor && g.alive[g.mayor]) {
+          // Égalité : la voix du maire compte double, si elle vise un des ex aequo ; sinon il choisit
+          const mv = votes[g.mayor];
+          if (!entry.secret && tl.top.includes(mv)) return this.verdict({ id: mv, count: tl.count, tie: tl.top, byMayor: true });
           this.startStep("tiebreak", { tied: tl.top, count: tl.count });
           return;
         }
@@ -1342,10 +1356,10 @@
     }
   };
 
-  // Poids public d'une voix (maire, pain du boulanger, forgeron) et voix ajoutées ou retirées
+  // Poids public d'une voix (pain du boulanger, forgeron ; le maire ne compte double qu'en cas d'égalité) et voix ajoutées ou retirées
   P.weight = function (id, open) {
     const g = this.S.g;
-    return (g.mayor === id ? 2 : 1) + (g.bread === id ? 1 : 0) + (g.smith === id ? 1 : 0) + (!open && this.passive(id) === "voice" ? 1 : 0);
+    return 1 + (g.bread === id ? 1 : 0) + (g.smith === id ? 1 : 0) + (!open && this.passive(id) === "voice" ? 1 : 0);
   };
   P.extraVotes = function () {
     const g = this.S.g, x = {};
@@ -1598,6 +1612,7 @@
     const step = g.step;
     if (step && step.t === "vote" && step.data.votes[pid]) out.myVote = step.data.votes[pid];
     if (step && step.t === "discuss" && step.data.hands[pid]) out.hand = true;
+    if (step && SECRET.includes(step.t) && g.alive[pid]) out.secret = { done: !!step.done[pid] };
     if (step && step.sub === "act" && step.t !== "fake") {
       const acts = this.actors(step);
       if (acts.includes(pid) && !["deal", "discuss", "vote", "mayor"].concat(MEET).includes(step.t)) {
@@ -1619,7 +1634,7 @@
     return out;
   };
 
-  const api = { Engine, ROLES, ROLE_ORDER, NIGHT_ORDER, autoRoles, newState, defaultSettings, isWolf, MIN_PLAYERS, MAX_PLAYERS, MAX_LOBBY, MEET, CUSTOM_IDS, CUSTOM_NIGHT, CUSTOM_PASSIVE, JOBS, EVENTS, AGES, STORIES, TEXT_KEYS };
+  const api = { Engine, ROLES, ROLE_ORDER, NIGHT_ORDER, autoRoles, newState, defaultSettings, isWolf, MIN_PLAYERS, MAX_PLAYERS, MAX_LOBBY, MEET, SECRET, CUSTOM_IDS, CUSTOM_NIGHT, CUSTOM_PASSIVE, JOBS, EVENTS, AGES, STORIES, TEXT_KEYS };
   root.LG = Object.assign(root.LG || {}, api);
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

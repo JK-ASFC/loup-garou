@@ -169,8 +169,8 @@
         if (!r) return "";
         if (r.feast) return t("n.verdict.feast");
         if (r.none) return r.tie ? t("n.verdict.tie") : t("n.verdict.none");
-        if (r.idiot) return t("n.verdict.idiot", { name: pname(r.id) });
-        let s = t("n.verdict.out", { name: pname(r.id) });
+        if (r.idiot) return (r.byMayor && r.tie ? t("n.tieMayor", { names: names(r.tie) }) + " " : "") + t("n.verdict.idiot", { name: pname(r.id) });
+        let s = (r.byMayor && r.tie ? t("n.tieMayor", { names: names(r.tie) }) + " " : "") + t("n.verdict.out", { name: pname(r.id) });
         r.deaths.forEach((d) => { s += " " + (d.id === r.id ? (reveal && d.role ? t("n.was", { name: pname(d.id), role: roleName(d.role) }) : "") : deathLine(d, reveal)); });
         return s;
       }
@@ -225,7 +225,7 @@
     const g = p.g;
     const sid = g && g.step ? g.step.id + ":" + g.step.sub : null;
     if (sid !== ui.stepId) {
-      ui.stepId = sid; ui.sel = []; ui.jobPick = false; ui.witch = { save: false, kill: null, poisonMode: false };
+      ui.stepId = sid; ui.sel = []; ui.jobPick = false; if (!sid || !LG.SECRET.includes(g.step.t)) ui.secretOpen = false; ui.witch = { save: false, kill: null, poisonMode: false };
     }
     // événements sonores / vibrations
     if (p.cue) {
@@ -282,7 +282,7 @@
     document.body.classList.toggle("is-dead", !!(g && inGame() && !alive(me.id) && p.phase !== "end"));
     document.body.classList.toggle("is-narr", !!isNarr() && !isShow());
     document.body.classList.toggle("is-tv", onScreen());
-    document.body.classList.toggle("dim", A.prefs().dark && phase === "night" && !onScreen() && !lp);
+    document.body.classList.toggle("dim", A.prefs().dark && phase === "night" && !onScreen() && !lp && !((ui.priv || {}).secret && LG.SECRET.includes(((g || {}).step || {}).t)));
     document.body.classList.toggle("same", !!(p && p.settings.sameNight));
     document.body.dataset.story = (lp || p || { settings: { story: "classic" } }).settings.story;
     const view = $("#view");
@@ -405,10 +405,18 @@
         </div>
       </div>
 
+      ${gameCards(roles, st, host)}
       ${host ? hostSettings(p, playing.length, total) : `<div class="panel waiting"><div class="wait-fire"></div><p>${esc(t("lobby.waitHost", { name: pname(p.hostId) }))}</p></div>`}
 
       ${chatPanel("lobby")}
     </section>`;
+  }
+
+  // Les cartes de cette partie, expliquées à tous avant de commencer
+  function gameCards(roles, st, host) {
+    const open = ui.fold.cards === undefined ? !host : ui.fold.cards;
+    return `<details class="fold cards-fold" ${open ? "open" : ""} data-k="fold-cards"><summary data-a="fold-cards" data-v="${open ? "" : "1"}">📖 ${esc(t("cards.title"))} <span class="count">${roles.length}</span></summary>
+      <div><p class="hint">${esc(t("cards.hint"))}</p>${roles.map((r) => `<div class="gcard" style="--rc:${meta(r).color}" data-k="gc-${r}"><img src="${art(r)}" alt=""><div><b>${esc(roleName(r))}${st.roles[r] > 1 ? ` ×${st.roles[r]}` : ""}</b> <small class="team-${meta(r).team}">${esc(t("team." + meta(r).team))}</small><p>${esc(roleDesc(r))}</p><p class="goal">🎯 ${esc(goal(r))}</p></div></div>`).join("")}</div></details>`;
   }
 
   function stepper(key, val, min, max, step, unit) {
@@ -453,6 +461,7 @@
       <h3>${esc(t("lobby.options"))}</h3>
       <label class="set-row"><span>👁️ ${esc(t("opt.reveal"))}</span><input type="checkbox" data-a="toggle" data-k2="reveal" ${st.reveal ? "checked" : ""}></label>
       <label class="set-row"><span>🎖️ ${esc(t("opt.mayor"))}</span><input type="checkbox" data-a="toggle" data-k2="mayor" ${st.mayor ? "checked" : ""}></label>
+      ${st.mayor ? `<div class="set-row"><span>🎖️ ${esc(t("opt.mayorSec"))}</span>${stepper("mayorSec", st.mayorSec || 180, 30, 900, 30, "s")}</div>` : ""}
       <div class="set-row"><span>🌙 ${esc(t("opt.nightSec"))}</span>${stepper("nightSec", st.nightSec, 15, 180, 5, "s")}</div>
       <div class="set-row"><span>💬 ${esc(t("opt.discussSec"))}</span>${stepper("discussSec", st.discussSec, 30, 900, 30, "s")}</div>
       <div class="set-row"><span>🗳️ ${esc(t("opt.voteSec"))}</span>${stepper("voteSec", st.voteSec, 20, 300, 10, "s")}</div>
@@ -628,10 +637,10 @@
     const me_alive = alive(me.id);
     const a = pv.act;
     let body = "";
-    if (me_alive && a && st.sub === "act") body = actionPanel(a);
+    if (pv.secret && st.sub !== "end") body = secretPanel(st, pv);
+    else if (me_alive && a && st.sub === "act") body = actionPanel(a);
     else if (me_alive && pv.spy && st.sub === "act") body = spyPanel(pv.spy);
-    else if (me_alive && st.t === "lovers" && pv.lover && st.sub === "act") body = loversPanel(pv);
-    else if (me_alive && st.sub === "act" && (st.t === "charmed" ? pv.charmed && pv.charmed.includes(me.id) : st.t === pv.role && pv.kin)) body = meetPanel(st.t, st.t === "charmed" ? pv.charmed : pv.kin);
+    else if (me_alive && st.sub === "act" && st.t === pv.role && pv.kin) body = meetPanel(st.t, pv.kin);
     else if (me_alive && pub().settings.sameNight && st.t !== "nightfall") body = sameNight(st);
     else {
       const myTurn = me_alive && st.sub === "call" && isMyRoleStep(st.t);
@@ -649,12 +658,24 @@
     const pv = priv(), r = pv.role;
     if (t0 === "wolves") return LG.isWolf(r);
     if (t0 === "wolves" && pv.pack) return true;
-    if (t0 === "lovers") return !!pv.lover;
-    if (t0 === "charmed") return !!(pv.charmed && pv.charmed.includes(me.id));
     return t0 === r;
   }
 
-  // Se reconnaître : sœurs, frères, joueurs charmés
+  // Secret personnel (amoureux, charmés) : le même écran fermé sur tous les téléphones,
+  // il ne montre son contenu que tant que le doigt reste posé
+  function secretPanel(st, pv) {
+    const k = st.t, done = pv.secret.done, seen = ui.secretSeen === st.id;
+    const hit = k === "lovers" ? !!pv.lover : (pv.charmed || []).includes(me.id);
+    const inside = !ui.secretOpen ? `<span class="secret-in"><i class="secret-ico">🤫</i><b>${esc(t("secret.hold"))}</b><small>${esc(t("secret.hide"))}</small></span>`
+      : !hit ? `<span class="secret-in"><span class="lovers-pair">${avatar(me, "av-l")}</span><b>${esc(t("secret.no." + k))}</b><small>${esc(t("secret.no.d"))}</small></span>`
+      : k === "lovers" ? `<span class="secret-in"><span class="lovers-pair">${avatar(me, "av-l")}❤️${avatar(player(pv.lover), "av-l")}</span><b>${esc(t("lovers.title"))}</b><small>${esc(t("lovers.text", { name: pname(pv.lover) }))}</small></span>`
+      : `<span class="secret-in"><span class="lovers-pair">${pv.charmed.filter((id) => alive(id)).map((id) => avatar(player(id), "")).join("")}</span><b>${esc(t("meet.charmed"))}</b><small>${esc(names(pv.charmed.filter((id) => alive(id))))}</small></span>`;
+    return `<div class="act secret-act"><h2>${esc(t("secret.title"))}</h2>
+      <button class="secret" data-hold="secret">${inside}</button>
+      ${done ? `<p class="done">✓ ${esc(t("secret.done"))}</p>` : `<button class="btn btn-big btn-gold" data-a="ready" ${seen && st.sub === "act" ? "" : "disabled"}>✓ ${esc(t("secret.seen"))}</button>`}</div>`;
+  }
+
+  // Se reconnaître : sœurs, frères
   function meetPanel(k, ids) {
     return `<div class="act lovers"><h2>${esc(t("meet." + k))}</h2><div class="lovers-pair">${ids.filter((id) => alive(id)).map((id) => `<span class="meet">${avatar(player(id), "av-l")}<small>${esc(pname(id))}</small></span>`).join("")}</div></div>`;
   }
@@ -769,14 +790,6 @@
       <p class="hint warn">⚠️ ${esc(t("act.girl.risk"))}</p>
     </div>`;
   }
-  function loversPanel(pv) {
-    return `<div class="act lovers">
-      <div class="hearts"><i>💘</i><i>💗</i><i>💕</i></div>
-      <h2>${esc(t("lovers.title"))}</h2>
-      <div class="lovers-pair">${avatar(me, "av-l")}<span>❤️</span>${avatar(player(pv.lover), "av-l")}</div>
-      <p>${esc(t("lovers.text", { name: pname(pv.lover) }))}</p>
-    </div>`;
-  }
 
   /* --- Jour --- */
   function stageDay() {
@@ -885,7 +898,7 @@
     return `<div class="verdict">
       <div class="gallows">⚖️</div>
       <h2 class="stage-title">${esc(t("n.verdict.out", { name: pname(r.id) }))}</h2>
-      ${r.byMayor ? `<p class="hint">${esc(t("verdict.byMayor"))}</p>` : ""}
+      ${r.byMayor ? `<p class="hint">🎖️ ${esc(r.tie ? t("n.tieMayor", { names: names(r.tie) }) : t("verdict.byMayor"))}</p>` : ""}
       <div class="deaths">${(r.deaths || []).map((d, i) => `<div style="--d:${0.8 + i * 1.4}s" class="death-wrap">${deathCard(d)}</div>`).join("")}</div>
       ${lastVotes()}
     </div>`;
@@ -1239,17 +1252,18 @@
     render();
   }
 
-  /* ---------- Signal d'appel (vibration, ou lumière / son grave sur iPhone) ---------- */
+  /* ---------- Signal d'appel : vibration, et lumière quand le téléphone ne vibre pas (iPhone) ---------- */
   function signal(kind) {
     const p = pub(), night = p && p.phase === "night";
-    if (A.canVibrate() || !night) return A.vibrate(kind);
-    if (!["call", "remind"].includes(kind) || p.settings.sameNight) return;
+    const buzzes = A.canVibrate() && A.prefs().vib;
+    if (buzzes || !night) A.vibrate(kind);
+    if (buzzes || (night && p.settings.sameNight)) return;
     const how = A.prefs().signal;
-    if (how === "light") {
+    if (how === "light" || !night) {
       const el = document.createElement("div");
-      el.className = "call-light";
+      el.className = "call-light" + (night ? "" : " by-day");
       document.body.appendChild(el);
-      setTimeout(() => el.remove(), 3300);
+      setTimeout(() => el.remove(), night ? 6700 : 2300);
     } else if (how === "sound") A.play("low");
   }
 
@@ -1278,7 +1292,7 @@
     toast(t("split.go", { n: i + 1 }));
     if (lead) {
       const st = p.settings, keep = {};
-      ["reveal", "mayor", "fast", "runoff", "secretVote", "turns", "events", "jobs", "soft", "age", "story", "silent", "sameNight", "decoy", "nightSec", "discussSec", "voteSec"].forEach((k) => (keep[k] = st[k]));
+      ["reveal", "mayor", "fast", "runoff", "secretVote", "turns", "events", "jobs", "soft", "age", "story", "silent", "sameNight", "decoy", "nightSec", "discussSec", "voteSec", "mayorSec"].forEach((k) => (keep[k] = st[k]));
       ui.sess = null;
       const s = newSession(), code = await s.createGame();
       s.act({ t: "settings", patch: keep });
@@ -1378,7 +1392,7 @@
     if (stopper && el.contains(stopper)) return; // clic dans une fenêtre, hors bouton : ne ferme pas
     const a = el.dataset.a, v = el.dataset.v, id = el.dataset.id;
     A.unlock();
-    if (a === "fold") e.preventDefault();
+    if (a === "fold" || a === "fold-cards") e.preventDefault();
     if (["SELECT", "FORM"].includes(el.tagName) || (el.tagName === "INPUT" && el.type === "checkbox")) return;
     switch (a) {
       case "home": if (!ui.sess) render(); break;
@@ -1428,6 +1442,7 @@
       case "nundo": act({ t: "nundo" }); return;
       case "mini": ui.mini = !ui.mini; store.set("lg.mini", ui.mini); break;
       case "flat": ui.flat = !ui.flat; break;
+      case "fold-cards": ui.fold.cards = !!v; break;
       case "fold": ui.fold[v] = !ui.fold[v]; break;
       case "sheet": ui.sheet = v; ui.hostMenu = false; break;
       case "help": ui.sheet = "help"; break;
@@ -1541,10 +1556,12 @@
 
   // Maintenir appuyé : voir son rôle / espionner
   function holdStart(e) {
+    document.querySelectorAll(".call-light").forEach((l) => l.remove()); // le doigt est posé : la lumière a servi
     const el = e.target.closest("[data-hold]");
     if (!el) return;
     e.preventDefault();
     A.unlock();
+    if (el.dataset.hold === "secret") { ui.secretOpen = true; ui.secretSeen = G().step.id; render(); }
     if (el.dataset.hold === "peek") { ui.peek = true; A.vibrate("tap"); render(); }
     if (el.dataset.hold === "spy") { act({ t: "spy", on: true }); A.vibrate("tap"); }
     ui.holding = el.dataset.hold;
@@ -1552,6 +1569,7 @@
   function holdEnd() {
     if (!ui.holding) return;
     if (ui.holding === "peek") { ui.peek = false; render(); }
+    if (ui.holding === "secret") { ui.secretOpen = false; render(); }
     if (ui.holding === "spy") act({ t: "spy", on: false });
     ui.holding = null;
   }
@@ -1560,7 +1578,7 @@
   document.addEventListener("contextmenu", (e) => { if (e.target.closest("[data-hold]")) e.preventDefault(); });
 
   /* ---------- Panneaux complémentaires et mode un seul téléphone ---------- */
-  const V = window.LGExtra({ t, esc, ui, me, pub, priv, G, player, pname, avatar, alive, inGame, isHost, isNarr, roleName, roleDesc, meta, art, LG, tile, deathCard, defense, hud, stepLabel, joinLink, notes, texts });
+  const V = window.LGExtra({ t, esc, ui, me, pub, priv, G, player, pname, avatar, alive, inGame, isHost, isNarr, roleName, roleDesc, meta, art, LG, tile, deathCard, defense, hud, stageDay, CAUSE_ICON, stepLabel, joinLink, notes, texts });
   window.LGLocal.init({ t, esc, me, A, LG, roleCard, roleName, roleDesc, goal, meta, art, toast, render, store, keepAwake, voteMap: V.voteMap,
     home() { ui.screen = "home"; I.soft(false); A.setAmbient(null); keepAwake(false); },
     say: (x) => A.say(x), advanced: V.advanced });

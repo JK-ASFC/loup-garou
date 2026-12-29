@@ -98,6 +98,8 @@ async function play(p) {
     const q = (s) => [...document.querySelectorAll("#view " + s)].filter(vis);
     const first = (...l) => { for (const s of l) { const e = q(s)[0]; if (e) { e.click(); return s; } } return ""; };
     if (q('[data-a="flip"]')[0] && !q('[data-a="ready"]')[0]) return first('[data-a="flip"]');
+    const sec = document.querySelector("#view .secret-act [data-hold]");
+    if (sec && document.querySelector('.secret-act [data-a="ready"][disabled]')) { sec.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true })); window.dispatchEvent(new PointerEvent("pointerup")); return "secret"; }
     const rd = q('[data-a="ready"]').find((e) => !e.classList.contains("btn-on"));
     if (rd) { rd.click(); return "ready"; }
     const t = q(".tile[data-a]").filter((e) => ["sel", "sel2", "vote", "wolfvote"].includes(e.dataset.a)), kind = t.length ? t[0].dataset.a : "";

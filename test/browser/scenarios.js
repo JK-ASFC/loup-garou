@@ -205,8 +205,8 @@ exports.presentation = async () => {
   const leak = [], seen = {};
   const fin = await playUntil(l, async () => {
     const f = await phase(pc);
-    const s = await pc.evaluate(() => ({ role: document.querySelectorAll("#view .tile:not(.dead) .t-role").length, ghost: !!document.querySelector("#view .journal, #view .narr, .chat") }));
-    if (f !== "end" && (s.role || s.ghost)) leak.push(f);
+    const s = await pc.evaluate(() => ({ f: document.body.dataset.phase, role: document.querySelectorAll("#view .tvp:not(.dead) .tvp-role").length, ghost: !!document.querySelector("#view .journal, #view .narr, .chat") }));
+    if (s.f !== "end" && (s.role || s.ghost)) leak.push(s.f);
     if (!seen[f]) { seen[f] = 1; await shot(pc, "pc-" + f); }
     return f === "end";
   }, 300000);
@@ -242,4 +242,49 @@ exports.pcferme = async () => {
   await until(async () => { for (const p of l) if (await has(p, '[data-a="hostmenu"]')) { h = p; return true; } }, "un téléphone reprend la partie", 60000);
   await playUntil(l, async () => (await h.evaluate(() => window.__said.filter((s) => s.trim()).length)) > 0, 60000);
   ok((await h.evaluate(() => window.__said.filter((s) => s.trim()).length)) > 0, "ce téléphone raconte à la place du PC");
+};
+
+// Cupidon et le maire avec un PC qui présente et des iPhone (aucune vibration)
+exports.amoureux = async () => {
+  const pc = await phone("PC", { viewport: { width: 1920, height: 1080 } });
+  await pc.goto(B.base()); await click(pc, '[data-a="create-show"]');
+  await until(() => has(pc, ".tv-join"), "le PC affiche le code");
+  const code = (await pc.locator(".tb-code").innerText()).trim(), l = [];
+  const noms = ["Ana", "Bob", "Chloé", "David", "Emma", "Farid", "Gina", "Hugo"];
+  for (const n of noms) {
+    const p = await phone(n);
+    await p.context().addInitScript(() => { delete Navigator.prototype.vibrate; });
+    await p.goto(B.base() + "?c=" + code); await p.fill("#nameIn", n);
+    await click(p, '[data-a="join"]'); l.push(p);
+  }
+  await until(async () => (await pc.locator(".tv .pl").count()) === 8, "8 joueurs");
+  if (!(await pc.locator('[data-a="role"][data-v="cupid"][data-d="1"][disabled]').count())) {
+    await click(pc, '[data-a="role"][data-v="villager"][data-d="-1"]'); await click(pc, '[data-a="role"][data-v="cupid"][data-d="1"]');
+  }
+  await until(async () => (await l[0].locator(".cards-fold[open] .gcard p").count()) > 6, "les joueurs lisent les cartes de la partie avant de commencer");
+  await l[0].locator(".cards-fold").evaluate((e) => e.scrollIntoView()); await shot(l[0], "am-cartes");
+  await until(() => has(pc, '[data-k2="mayorSec"]'), "la durée de l'élection se règle");
+  await start(pc);
+  ok(await playUntil(l, async () => (await l[0].locator(".secret").count()) > 0, 90000), "tout le monde regarde son téléphone");
+  await until(async () => (await Promise.all(l.map((p) => has(p, ".secret")))).every(Boolean), "le même écran partout");
+  const vus = await Promise.all(l.map((p) => p.locator("#view .stage").innerHTML()));
+  ok(new Set(vus.map((h) => h.replace(/am-\w+/g, ""))).size === 1, "écrans fermés identiques, rien ne trahit les amoureux");
+  await shot(l[0], "am-ferme"); await shot(pc, "am-pc-secret");
+  let amoureux = 0;
+  for (const p of l) {
+    await p.locator(".secret").dispatchEvent("pointerdown");
+    const oui = /❤️/.test(await p.locator(".secret").innerText()); if (oui) amoureux++;
+    if (oui && amoureux === 1) await shot(p, "am-ouvert"); else if (!oui && p === l[l.length - 1]) await shot(p, "am-non");
+    await p.evaluate(() => window.dispatchEvent(new PointerEvent("pointerup")));
+    if (/❤️/.test(await p.locator(".secret").innerText())) throw new Error("le secret reste affiché");
+  }
+  ok(amoureux === 2, "deux amoureux prévenus sans vibration");
+  const secs = {};
+  const jour = await playUntil(l, async () => {
+    const k = await pc.evaluate(() => { const e = document.querySelector(".tv-big"); return e ? e.dataset.k : ""; });
+    if (k && !secs[k]) { secs[k] = 1; if (/mayor|vote|dawn|verdict|discuss/.test(k)) { await shot(pc, "am-pc-" + k.slice(4)); } }
+    if (/mayor|vote/.test(k) && !secs[k + "n"] && (await pc.locator(".tvr").count()) >= 2) { secs[k + "n"] = 1; await shot(pc, "am-pc-" + k.slice(4) + "-voix"); await shot(l[1], "am-tel-" + k.slice(4)); }
+    return (secs["tvb-verdict"] && k !== "tvb-verdict") || (await phase(pc)) === "end";
+  }, 200000);
+  ok(jour && secs["tvb-mayor"], "élection du maire puis vote montrés sur le PC");
 };

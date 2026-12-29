@@ -128,6 +128,41 @@ const V = "villager";
   }
   check("jamais deux fois de suite le même rôle spécial (" + same + ")", same === 0);
 }
+{ // Amoureux et charmés : tout le monde regarde son téléphone, sans rien trahir
+  const x = game(["wolf", "cupid", V, V, V, V]);
+  x.to("cupid"); x.pick(1, 2, 3);
+  check("les amoureux se découvrent", x.to("lovers"));
+  const a = x.E.priv("p2"), b = x.E.priv("p4");
+  check("chacun lit son secret", a.lover === "p3" && b.lover === undefined && a.secret.done === false && b.secret.done === false);
+  check("tous sont appelés de la même façon", x.g().seat.every((id) => x.g().buzz[id]) && !JSON.stringify(x.E.pub().g.step).match(/p[0-5]/) && x.E.pub().g.lovers === null);
+  const far = x.g().step.ends - clock;
+  for (let i = 0; i < 5; i++) x.E.handle("p" + i, { t: "ready" });
+  check("on attend le dernier", far >= 30000 && x.g().step.ends - clock >= 30000);
+  x.E.handle("p5", { t: "ready" });
+  check("puis la nuit continue", x.g().step.ends - clock <= 1200 && x.E.priv("p5").secret.done);
+  const y = game(["wolf", "piper", V, V, V]); y.to("piper"); y.pick(1, 2, 3); y.to("charmed");
+  check("même écran pour les joueurs charmés", y.E.priv("p2").secret && y.E.priv("p4").secret && !y.E.priv("p4").charmed);
+}
+{ // Maire : une seule voix, double seulement en cas d'égalité
+  const elect = (patch) => { const x = game(["wolf", V, V, V, V, V], Object.assign({ mayor: true }, patch)); x.to("mayor"); x.vote({ 0: 1, 1: 1, 2: 1 }); x.to("vote"); return x; };
+  let x = elect();
+  check("le maire est élu", x.g().mayor === "p1" && x.E.weight("p1") === 1 && !x.E.pub().g.step.w.p1);
+  x.vote({ 1: 2, 3: 4, 5: 4 }); check("sa voix compte une fois", x.E.pub().g.step.votes.p1 === "p2"); x.to("verdict", "end");
+  check("la majorité l'emporte sur le maire", x.E.pub().g.step.res.id === "p4" && !x.E.pub().g.step.res.byMayor);
+  x = elect(); x.vote({ 1: 2, 3: 4 }); x.to("verdict", "end");
+  check("égalité : sa voix compte double", x.E.pub().g.step.res.id === "p2" && x.E.pub().g.step.res.byMayor && x.E.pub().g.step.res.tie.length === 2);
+  x = elect(); x.vote({ 1: 5, 3: 4, 0: 4, 2: 3, 4: 3 }); 
+  check("il choisit si sa voix visait quelqu'un d'autre", x.to("tiebreak")); x.pick(1, 3); x.to("verdict", "end");
+  check("et son choix tranche", x.E.pub().g.step.res.id === "p3");
+  x = elect({ secretVote: true }); x.vote({ 1: 2, 3: 4 });
+  check("vote secret : sa voix n'est pas révélée, il choisit", x.to("tiebreak") && !x.E.pub().g.voteLog[0].votes);
+  x = elect({ runoff: true }); x.vote({ 1: 2, 3: 4 });
+  check("second tour avant le maire", x.to("defense")); x.to("vote"); x.vote({ 1: 4, 3: 2 }); x.to("verdict", "end");
+  check("puis la voix du maire tranche", x.E.pub().g.step.res.id === "p4");
+  const z = game(["wolf", V, V, V, V], { mayor: true, mayorSec: 240 }); z.to("mayor");
+  check("durée de l'élection réglable", z.g().step.ends - clock === 240000 && LG.defaultSettings().mayorSec === 180);
+  z.E.handle("p0", { t: "abort" }); z.E.handle("p0", { t: "settings", patch: { mayorSec: 5 } }); check("durée bornée", z.S.settings.mayorSec === 30);
+}
 { // Villages
   const S = LG.newState("AAAA", { id: "h" }), E = new LG.Engine(S);
   E.join({ id: "h", name: "h" }); for (let i = 0; i < 44; i++) E.join({ id: "x" + i, name: "x" + i });
